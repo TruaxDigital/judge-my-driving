@@ -8,7 +8,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { GitMerge, Loader2, CheckCircle2, ExternalLink, Copy, Check } from 'lucide-react';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 
 function CopyText({ text }) {
@@ -116,7 +115,7 @@ export default function PartnerOptInSection({ user, partner }) {
                   </div>
                 ) : (
                   <div className="flex items-center gap-2 justify-end">
-                    <span className="capitalize font-medium">{user?.payout_method || partner?.payout_method || '—'}</span>
+                    <span className="capitalize font-medium">{user?.payout_method || partner?.payout_method || '-'}</span>
                     <span className="text-muted-foreground">{user?.payout_details || partner?.payout_details || ''}</span>
                     <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { setNewPayoutDetails(user?.payout_details || partner?.payout_details || ''); setEditingPayout(true); }}>Edit</Button>
                   </div>

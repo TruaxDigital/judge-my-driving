@@ -1,9 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
 import { Loader2, TrendingUp, DollarSign, HandshakeIcon, CheckCircle2, AlertCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import moment from 'moment';
 
 export default function AdminSales() {
@@ -174,7 +172,7 @@ export default function AdminSales() {
                       ${sale.total_revenue?.toLocaleString('en-US', { maximumFractionDigits: 0 }) || '0'}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {sale.subscription_start_date ? moment(sale.subscription_start_date).format('MMM D, YYYY') : '—'}
+                      {sale.subscription_start_date ? moment(sale.subscription_start_date).format('MMM D, YYYY') : '-'}
                     </td>
                   </tr>
                 ))}

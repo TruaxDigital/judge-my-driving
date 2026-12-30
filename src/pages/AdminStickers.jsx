@@ -81,7 +81,7 @@ export default function AdminStickers() {
   const ctasWithRating = ctaClicks.filter(e => e.rating_given != null);
   const avgRatingOnCTA = ctasWithRating.length > 0
     ? (ctasWithRating.reduce((s, e) => s + e.rating_given, 0) / ctasWithRating.length).toFixed(1)
-    : '—';
+    : '-';
 
   // ── Design performance table ───────────────────────────────────────────────
   // "Sales" = how many registered stickers have that design_id (all-time proxy)
@@ -129,7 +129,7 @@ export default function AdminStickers() {
         const rec = stickers.find(s => s.unique_code === key);
         map[key] = {
           code: key,
-          label: rec?.driver_label || '—',
+          label: rec?.driver_label || '-',
           design_id: rec?.design_id || e.design_id || 'default',
           scans: 0,
           cta_clicks: 0,
@@ -372,7 +372,7 @@ export default function AdminStickers() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground text-xs">
-                    {r.last_scan ? moment(r.last_scan).fromNow() : '—'}
+                    {r.last_scan ? moment(r.last_scan).fromNow() : '-'}
                   </td>
                 </tr>
               ))}

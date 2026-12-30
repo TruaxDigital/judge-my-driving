@@ -1,52 +1,32 @@
 import React from 'react';
-import { Truck, CheckCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { base44 } from '@/api/base44Client';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { CheckCircle, Truck } from 'lucide-react';
 
-const features = [
+const FEATURES = [
   'Group vehicles by route, team, or department',
-  'Assign named drivers to each sticker',
-  'Fleet-wide safety flag monitoring',
-  'Bulk activate / deactivate vehicles',
-  'Per-group analytics and reporting',
+  'Assign a named driver to each sticker',
+  'Watch safety concerns across every vehicle',
+  'Turn vehicles on or off in bulk',
+  'Reports for each group',
 ];
 
+// Shown to accounts without a fleet plan.
 export default function FleetUpgradeBanner() {
-  const queryClient = useQueryClient();
-
-  const upgradeMutation = useMutation({
-    mutationFn: () => base44.auth.updateMe({ plan: 'fleet' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
-  });
-
   return (
     <div className="max-w-lg mx-auto py-16 space-y-8 text-center">
-      <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto">
-        <Truck className="w-10 h-10 text-primary" />
-      </div>
+      <Truck className="w-12 h-12 text-primary mx-auto" aria-hidden="true" />
       <div className="space-y-3">
-        <h1 className="text-3xl font-bold text-foreground">Fleet Tools</h1>
-        <p className="text-muted-foreground">
-          Manage multiple vehicles, assign drivers, and monitor your entire fleet's driving feedback from one place.
-        </p>
+        <h1 className="text-3xl font-bold text-foreground">Fleet tools</h1>
+        <p className="text-muted-foreground">Run every vehicle, driver, and rating from one place. Included with fleet plans.</p>
       </div>
-      <div className="bg-card border border-border rounded-2xl p-6 text-left space-y-3">
-        {features.map(f => (
-          <div key={f} className="flex items-center gap-3">
-            <CheckCircle className="w-4 h-4 text-primary shrink-0" />
-            <span className="text-sm text-foreground">{f}</span>
-          </div>
+      <ul className="bg-card border border-border rounded-2xl p-6 text-left space-y-3">
+        {FEATURES.map((f) => (
+          <li key={f} className="flex items-center gap-3 text-sm text-foreground">
+            <CheckCircle className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+            {f}
+          </li>
         ))}
-      </div>
-      <Button
-        className="w-full h-12 rounded-xl font-semibold"
-        onClick={() => upgradeMutation.mutate()}
-        disabled={upgradeMutation.isPending}
-      >
-        {upgradeMutation.isPending ? 'Upgrading...' : 'Upgrade to Fleet — Free During Beta'}
-      </Button>
-      <p className="text-xs text-muted-foreground">You can downgrade anytime from Settings.</p>
+      </ul>
+      <a href="/fleet-drivers#order" className="flex w-full h-12 items-center justify-center rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90">See fleet plans</a>
     </div>
   );
 }

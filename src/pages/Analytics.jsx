@@ -122,7 +122,7 @@ export default function Analytics() {
     }));
   }, [filteredFeedback]);
 
-  const peakSlot = peakTimesData.reduce((max, s) => s.count > max.count ? s : max, peakTimesData[0] || { label: '—', count: 0 });
+  const peakSlot = peakTimesData.reduce((max, s) => s.count > max.count ? s : max, peakTimesData[0] || { label: '-', count: 0 });
 
   const ratingColors = { '1★': '#ef4444', '2★': '#f97316', '3★': '#eab308', '4★': '#84cc16', '5★': '#22c55e' };
 
@@ -177,7 +177,7 @@ export default function Analytics() {
       {filteredFeedback.length === 0 && feedback.length === 0 ? (
         <div className="bg-card border border-border rounded-2xl p-12 text-center">
           <BarChart2 className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-          <p className="text-muted-foreground">No feedback yet — analytics will appear once you start receiving ratings.</p>
+          <p className="text-muted-foreground">No feedback yet, analytics will appear once you start receiving ratings.</p>
         </div>
       ) : filteredFeedback.length === 0 ? (
         <div className="bg-card border border-border rounded-2xl p-12 text-center">
@@ -191,7 +191,7 @@ export default function Analytics() {
           <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-primary" />
-              <h2 className="font-semibold text-foreground">Feedback Frequency — {dateRange ? `Last ${dateRange >= 365 ? '1 Year' : dateRange + ' Days'}` : 'All Time'}</h2>
+              <h2 className="font-semibold text-foreground">Feedback Frequency: {dateRange ? `Last ${dateRange >= 365 ? '1 Year' : dateRange + ' Days'}` : 'All Time'}</h2>
             </div>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={frequencyData}>

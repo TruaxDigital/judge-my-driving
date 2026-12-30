@@ -193,24 +193,24 @@ export default function AdminFleetReferrals() {
               <tbody className="divide-y divide-border">
                 {filtered.map(r => (
                   <tr key={r.id} className="hover:bg-muted/20 cursor-pointer transition-colors" onClick={() => openDetail(r)}>
-                    <td className="px-3 py-3 font-medium text-foreground whitespace-nowrap">{r.partner_name || '—'}</td>
+                    <td className="px-3 py-3 font-medium text-foreground whitespace-nowrap">{r.partner_name || '-'}</td>
                     <td className="px-3 py-3 font-medium">{r.company_name}</td>
                     <td className="px-3 py-3 text-muted-foreground">{r.contact_name}</td>
-                    <td className="px-3 py-3 text-muted-foreground">{r.estimated_fleet_size || '—'}</td>
+                    <td className="px-3 py-3 text-muted-foreground">{r.estimated_fleet_size || '-'}</td>
                     <td className="px-3 py-3 text-muted-foreground whitespace-nowrap">{moment(r.submitted_date || r.created_date).format('MMM D, YYYY')}</td>
                     <td className="px-3 py-3">
                       <Badge variant="outline" className={cn('text-xs border whitespace-nowrap', STATUS_COLORS[r.status] || '')}>{r.status}</Badge>
                     </td>
-                    <td className="px-3 py-3">{r.deal_value ? `$${r.deal_value.toLocaleString()}` : '—'}</td>
-                    <td className="px-3 py-3 text-muted-foreground whitespace-nowrap">{r.ninety_day_eligible_date ? moment(r.ninety_day_eligible_date).format('MMM D, YYYY') : '—'}</td>
-                    <td className="px-3 py-3 font-semibold">{r.commission_amount ? `$${r.commission_amount}` : '—'}</td>
+                    <td className="px-3 py-3">{r.deal_value ? `$${r.deal_value.toLocaleString()}` : '-'}</td>
+                    <td className="px-3 py-3 text-muted-foreground whitespace-nowrap">{r.ninety_day_eligible_date ? moment(r.ninety_day_eligible_date).format('MMM D, YYYY') : '-'}</td>
+                    <td className="px-3 py-3 font-semibold">{r.commission_amount ? `$${r.commission_amount}` : '-'}</td>
                     <td className="px-3 py-3" onClick={e => e.stopPropagation()}>
                       {r.hubspot_deal_id ? (
                         <a href={`https://app.hubspot.com/contacts/245571544/deal/${r.hubspot_deal_id}`} target="_blank" rel="noopener noreferrer"
                           className="flex items-center gap-1 text-primary text-xs hover:underline">
                           <ExternalLink className="w-3 h-3" /> View
                         </a>
-                      ) : '—'}
+                      ) : '-'}
                     </td>
                     <td className="px-3 py-3">
                       <span className={cn('text-xs font-medium', r.hubspot_sync_status === 'failed' ? 'text-red-500' : r.hubspot_sync_status === 'synced' ? 'text-green-600' : 'text-yellow-600')}>
@@ -249,11 +249,11 @@ export default function AdminFleetReferrals() {
               {/* Read-only info */}
               <div className="bg-muted/40 rounded-xl p-4 space-y-2 text-sm">
                 {[
-                  ['Partner', selected.partner_name || '—'],
-                  ['Ref Code', selected.ref_code || '—'],
-                  ['Phone', selected.contact_phone || '—'],
-                  ['Fleet Size', selected.estimated_fleet_size || '—'],
-                  ['Notes', selected.notes || '—'],
+                  ['Partner', selected.partner_name || '-'],
+                  ['Ref Code', selected.ref_code || '-'],
+                  ['Phone', selected.contact_phone || '-'],
+                  ['Fleet Size', selected.estimated_fleet_size || '-'],
+                  ['Notes', selected.notes || '-'],
                   ['Submitted', moment(selected.submitted_date || selected.created_date).format('MMM D, YYYY')],
                 ].map(([label, val]) => (
                   <div key={label} className="flex justify-between gap-4">

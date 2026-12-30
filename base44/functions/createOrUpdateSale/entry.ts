@@ -1,5 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
+// Only other backend functions may call this one. The key is derived from a
+// secret both sides already hold, so there is nothing extra to configure.
+async function internalKey() {
+  const bytes = new TextEncoder().encode(`jmd-internal:${Deno.env.get('STRIPE_SECRET_KEY')}`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -13,7 +21,11 @@ Deno.serve(async (req) => {
       stripe_customer_id,
       subscription_start_date,
       subscription_end_date,
+      internal_key,
     } = await req.json();
+    if (internal_key !== await internalKey()) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     if (!user_id || !email || !plan_tier) {
       return Response.json({ error: 'user_id, email, and plan_tier are required' }, { status: 400 });
@@ -60,7 +72,7 @@ Deno.serve(async (req) => {
 
     // Sync to HubSpot
     try {
-      await base44.asServiceRole.functions.invoke('syncSaleToHubSpot', { sale_id: saleId });
+      await base44.asServiceRole.functions.invoke('syncSaleToHubSpot', { internal_key: await internalKey(), sale_id: saleId });
     } catch (syncErr) {
       console.error('[createOrUpdateSale] HubSpot sync failed:', syncErr.message);
       // Don't fail the whole request if HubSpot sync fails

@@ -206,7 +206,7 @@ Deno.serve(async (req) => {
           subject: "You're all set",
           html: `
             <div style="font-family: Inter, sans-serif; max-width: 520px; margin: 0 auto; padding: 32px 24px; color: #1a1a1a;">
-              <img src="https://raw.githubusercontent.com/TruaxDigital/judge-my-driving/refs/heads/main/judge-my-driving-horizontal-logo-white.svg" alt="Judge My Driving" style="height: 48px; width: auto; margin-bottom: 32px;" />
+              <strong style="font-size:20px;color:#2b2b2b;">Judge My Driving</strong>
               <p style="font-size: 16px; line-height: 1.6;">Hey ${firstName},</p>
               <p style="font-size: 16px; line-height: 1.6;">Your refund of <strong>${refundAmountDisplay}</strong> has been processed. You should see it back on your card within 5–7 business days.</p>
               <p style="font-size: 16px; line-height: 1.6;">Sorry JMD wasn't the right fit. If you had a good experience with our support team, a quick Google review would mean a lot to us as a small business.</p>
@@ -216,7 +216,7 @@ Deno.serve(async (req) => {
                 </a>
               </div>
               <p style="font-size: 15px; line-height: 1.6; color: #666;">No hard feelings either way. Thanks for giving us a shot.</p>
-              <p style="font-size: 15px; color: #666;">— The JMD Team</p>
+              <p style="font-size: 15px; color: #666;">The JMD Team</p>
             </div>
           `,
         }),

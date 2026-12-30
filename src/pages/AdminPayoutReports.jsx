@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Loader2, Download, FileBarChart, AlertTriangle, CheckSquare } from 'lucide-react';
+import { Loader2, Download, FileBarChart, CheckSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import moment from 'moment';
 
@@ -241,8 +241,8 @@ export default function AdminPayoutReports() {
                         <td className="px-3 py-2 font-mono text-xs">{row.partner.ref_code}</td>
                         <td className="px-3 py-2">{row.referrals}</td>
                         <td className="px-3 py-2 font-bold text-green-600">${row.amount}</td>
-                        <td className="px-3 py-2 capitalize">{row.partner.payout_method || '—'}</td>
-                        <td className="px-3 py-2 text-muted-foreground">{row.partner.payout_details || '—'}</td>
+                        <td className="px-3 py-2 capitalize">{row.partner.payout_method || '-'}</td>
+                        <td className="px-3 py-2 text-muted-foreground">{row.partner.payout_details || '-'}</td>
                         <td className="px-3 py-2">
                           {row.partner.w9_file
                             ? <span className="text-green-600 text-xs">✓</span>

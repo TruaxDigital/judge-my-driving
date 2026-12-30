@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Copy, Check, Download, ExternalLink, Printer, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { printPartnerFlyer } from './PartnerFlyerPrint';
 import { base44 } from '@/api/base44Client';
 import PartnerWebBanners from './PartnerWebBanners';

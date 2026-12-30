@@ -1,5 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
+// Only other backend functions may call this one. The key is derived from a
+// secret both sides already hold, so there is nothing extra to configure.
+async function internalKey() {
+  const bytes = new TextEncoder().encode(`jmd-internal:${Deno.env.get('STRIPE_SECRET_KEY')}`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 // HubSpot Product IDs (from crm/v3/objects/products)
 const HUBSPOT_PRODUCT_IDS = {
   individual:           '303135519474',
@@ -143,7 +151,10 @@ async function upsertLineItems(accessToken, dealId, sale) {
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const { sale_id } = await req.json();
+    const { sale_id, internal_key } = await req.json();
+    if (internal_key !== await internalKey()) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     if (!sale_id) {
       return Response.json({ error: 'sale_id is required' }, { status: 400 });

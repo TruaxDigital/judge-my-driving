@@ -51,7 +51,7 @@ export default function ScanSticker() {
 
       if (s.status === 'deactivated') {
         setError('This sticker has been deactivated');
-      } else if (!s.owner_id) {
+      } else if (!s.is_claimed) {
         setView('register');
       } else {
         setView('feedback');
@@ -61,7 +61,6 @@ export default function ScanSticker() {
           sticker_id: s.id,
           sticker_code: s.unique_code,
           design_id: s.design_id || null,
-          owner_id: s.owner_id || null,
         }).catch(() => {});
       }
       setLoading(false);

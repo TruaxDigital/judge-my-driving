@@ -130,7 +130,7 @@ export default function AdminUsers() {
               {filtered.map(u => (
                 <tr key={u.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
                   <td className="px-5 py-3">
-                    <p className="font-medium text-foreground">{u.full_name || '—'}</p>
+                    <p className="font-medium text-foreground">{u.full_name || '-'}</p>
                     <p className="text-xs text-muted-foreground">{u.email}</p>
                   </td>
                   <td className="px-5 py-3">
@@ -142,7 +142,7 @@ export default function AdminUsers() {
                   </td>
                   <td className="px-5 py-3">
                     <span className={`text-xs font-medium ${u.subscription_status === 'active' ? 'text-green-600' : u.subscription_status === 'past_due' ? 'text-red-500' : 'text-muted-foreground'}`}>
-                      {u.subscription_status || '—'}
+                      {u.subscription_status || '-'}
                     </span>
                   </td>
                   <td className="px-5 py-3 text-center">

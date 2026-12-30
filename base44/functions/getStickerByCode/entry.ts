@@ -26,8 +26,8 @@ Deno.serve(async (req) => {
         status: sticker.status,
         is_registered: sticker.is_registered,
         driver_label: sticker.driver_label,
-        owner_email: sticker.owner_email,
-        owner_id: sticker.owner_id,
+        design_id: sticker.design_id,
+        is_claimed: Boolean(sticker.owner_id),
         feedback_count: sticker.feedback_count,
         average_rating: sticker.average_rating,
       }

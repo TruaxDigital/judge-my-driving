@@ -1,0 +1,4 @@
+.jmd-sticker { position: relative; display: block; container-type: inline-size; }
+.jmd-sticker img { display: block; width: 100%; height: auto; border-radius: 1.4cqw; }
+.jmd-sticker-qr { position: absolute; top: 8.3%; width: 25%; aspect-ratio: 1; }
+.jmd-sticker-qr svg { width: 100%; height: 100%; display: block; }

@@ -8,11 +8,25 @@
     },
     "owner_id": {
       "type": "string",
-      "description": "User ID of the sticker owner"
+      "description": "User ID of the sticker owner",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "owner_email": {
       "type": "string",
-      "description": "Email of the sticker owner"
+      "description": "Email of the sticker owner",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "driver_label": {
       "type": "string",
@@ -94,11 +108,25 @@
     },
     "feedback_count": {
       "type": "number",
-      "default": 0
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "average_rating": {
       "type": "number",
-      "default": 0
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "total_scans": {
       "type": "number",
@@ -119,6 +147,15 @@
       "type": "boolean",
       "default": false,
       "description": "Opt-in to show this driver on the public scorecard widget"
+    },
+    "paused_by_billing": {
+      "type": "boolean",
+      "default": false,
+      "description": "Deactivated because a payment failed. Reactivated when billing recovers"
+    },
+    "purchase_session_id": {
+      "type": "string",
+      "description": "Stripe Checkout Session that paid for this sticker. Keeps provisioning free of duplicates"
     },
     "stakeholder_emails": {
       "type": "string",
@@ -148,9 +185,6 @@
           "user_condition": {
             "role": "admin"
           }
-        },
-        {
-          "data.public_scorecard": true
         }
       ]
     },

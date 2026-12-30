@@ -28,6 +28,13 @@ Deno.serve(async (req) => {
       // Get all feedback/scans for this driver
       const feedbacks = await base44.asServiceRole.entities.Feedback.filter({ sticker_id: driver.id });
       
+      // Only the current owner may read a rating, so keep the copy on each one right.
+      for (const fb of feedbacks) {
+        if (driver.owner_id && fb.owner_id !== driver.owner_id) {
+          await base44.asServiceRole.entities.Feedback.update(fb.id, { owner_id: driver.owner_id });
+        }
+      }
+
       if (feedbacks.length < 5 && !driver_id) continue; // Skip if not enough scans (unless single-driver recalc)
 
       // Count scans by state

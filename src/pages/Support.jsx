@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Loader2, Send, LifeBuoy, ChevronDown } from 'lucide-react';
+import { Loader2, Send, LifeBuoy } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import EscalateDialog from '@/components/support/EscalateDialog';
 
@@ -71,7 +71,7 @@ export default function Support() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight">Support</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">Ask anything — I'll answer or connect you with our team.</p>
+          <p className="text-muted-foreground text-sm mt-0.5">Ask anything, I'll answer or connect you with our team.</p>
         </div>
         <Button
           variant="outline"

@@ -1,17 +1,28 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
+// Comment and location come from anonymous strangers and go into an HTML email.
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const { sticker_id, sticker_code, rating, comment, safety_flag, latitude, longitude, location_name, is_preview } = await req.json();
+    const { sticker_id, rating, comment, safety_flag, latitude, longitude, location_name, is_preview } = await req.json();
 
-    if (!sticker_id || !rating) {
-      return Response.json({ error: 'Missing required fields' }, { status: 400 });
+    if (!sticker_id || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return Response.json({ error: 'A rating from 1 to 5 is required.' }, { status: 400 });
     }
 
     // If this is a preview/test submission, don't save anything or send emails
     if (is_preview) {
       return Response.json({ success: true, preview: true });
+    }
+
+    const db = base44.asServiceRole.entities;
+    const [sticker] = await db.Sticker.filter({ id: sticker_id });
+    if (!sticker || !sticker.owner_id || sticker.status === 'deactivated') {
+      return Response.json({ error: 'This sticker is not taking ratings right now.' }, { status: 404 });
     }
 
     // IP-based cooldown check (1 hour per sticker per IP)
@@ -25,16 +36,11 @@ Deno.serve(async (req) => {
         const minutesLeft = Math.ceil((COOLDOWN_MS - elapsed) / 60000);
         return Response.json({ error: `You already submitted feedback for this vehicle recently. Please wait ${minutesLeft} more minute${minutesLeft !== 1 ? 's' : ''} before submitting again.` }, { status: 429 });
       }
-      // Update existing record
-      await base44.asServiceRole.entities.FeedbackCooldown.update(existing[0].id, { last_submission: new Date().toISOString() });
-    } else {
-      await base44.asServiceRole.entities.FeedbackCooldown.create({ ip_address: ip, sticker_id, last_submission: new Date().toISOString() });
     }
 
     // AI moderation: check comment for abusive/bullying language
     let is_flagged = false;
     let moderation_reason = undefined;
-    let is_blocked = false; // severe content that should be rejected outright
     if (comment && comment.trim().length > 0) {
       try {
         const modResult = await base44.asServiceRole.integrations.Core.InvokeLLM({
@@ -61,7 +67,6 @@ Comment: "${comment.replace(/"/g, '\\"')}"`,
 
         const severity = modResult?.severity;
         if (severity === 'block') {
-          is_blocked = true;
           moderation_reason = modResult.reason || 'Blocked by AI moderation';
           console.log(`[submitFeedback] Comment BLOCKED: "${comment}" — reason: ${moderation_reason}`);
           return Response.json({
@@ -74,14 +79,23 @@ Comment: "${comment.replace(/"/g, '\\"')}"`,
           console.log(`[submitFeedback] Comment flagged: "${comment}" — reason: ${moderation_reason}`);
         }
       } catch (modErr) {
-        console.warn('[submitFeedback] Moderation check failed, allowing comment through:', modErr.message);
+        console.warn('[submitFeedback] Moderation check failed, holding the comment:', modErr.message);
+        is_flagged = true;
+        moderation_reason = 'Not checked: moderation was unavailable';
       }
     }
+
+    // Start the wait only once the rating is accepted, so someone asked to
+    // reword a comment can try again.
+    const last_submission = new Date().toISOString();
+    if (existing.length > 0) await db.FeedbackCooldown.update(existing[0].id, { last_submission });
+    else await db.FeedbackCooldown.create({ ip_address: ip, sticker_id, last_submission });
 
     // Create feedback using service role (public action - no auth needed)
     const feedback = await base44.asServiceRole.entities.Feedback.create({
       sticker_id,
-      sticker_code,
+      sticker_code: sticker.unique_code,
+      owner_id: sticker.owner_id,
       rating,
       comment: comment || undefined,
       safety_flag: safety_flag || false,
@@ -110,11 +124,12 @@ Comment: "${comment.replace(/"/g, '\\"')}"`,
       average_rating: Math.round(avgRating * 10) / 10,
     });
 
-    // Fetch sticker to get owner email for notification
-    const stickers = await base44.asServiceRole.entities.Sticker.filter({ id: sticker_id });
-    const sticker = stickers[0];
+    // Owners on a daily or weekly digest are emailed by sendFeedbackDigest. A
+    // safety concern always goes out right away.
+    const [owner] = await db.User.filter({ id: sticker.owner_id });
+    const wantsDigest = ['daily', 'weekly'].includes(owner?.notification_pref);
 
-    if (sticker?.owner_email && !is_flagged) {
+    if (sticker.owner_email && (!wantsDigest || safety_flag)) {
       const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
       const now = new Date().toLocaleString('en-US', { timeZone: 'America/New_York' });
       await base44.asServiceRole.integrations.Core.SendEmail({
@@ -123,16 +138,17 @@ Comment: "${comment.replace(/"/g, '\\"')}"`,
         body: `
           <div style="font-family: Inter, sans-serif; max-width: 500px; margin: 0 auto;">
           <div style="background: #18181b; padding: 20px 24px; border-radius: 10px 10px 0 0; text-align: center;">
-            <img src="https://raw.githubusercontent.com/TruaxDigital/judge-my-driving/refs/heads/main/judge-my-driving-horizontal-logo-dark.svg" alt="Judge My Driving" style="height:50px;width:auto;" />
+            <strong style="font-size:20px;color:#ffd500;">Judge My Driving</strong>
           </div>
           <div style="background:#fff;padding:24px;border:1px solid #e5e5e5;border-top:none;border-radius:0 0 10px 10px;">
           <h2 style="margin-top:0;color:#111;">New Feedback Received</h2>
           <p style="font-size: 24px;">${stars}</p>
             <p><strong>Rating:</strong> ${rating}/5</p>
-            ${comment ? `<p><strong>Comment:</strong> ${comment}</p>` : ''}
-            ${location_name ? `<p><strong>Location:</strong> ${location_name}</p>` : ''}
+            ${comment && !is_flagged ? `<p><strong>Comment:</strong> ${escapeHtml(comment)}</p>` : ''}
+            ${comment && is_flagged ? '<p>We held back the comment because it may be abusive. Sign in to read it.</p>' : ''}
+            ${location_name ? `<p><strong>Location:</strong> ${escapeHtml(location_name)}</p>` : ''}
             <p><strong>Time:</strong> ${now}</p>
-            ${safety_flag ? '<p style="color: red;"><strong>⚠️ Safety concern reported</strong></p>' : ''}
+            ${safety_flag ? '<p style="color: red;"><strong>Safety concern reported</strong></p>' : ''}
             </div>
           </div>
         `,
@@ -142,6 +158,6 @@ Comment: "${comment.replace(/"/g, '\\"')}"`,
     return Response.json({ success: true, feedback_id: feedback.id });
   } catch (error) {
     console.error('submitFeedback error:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json({ error: 'Could not save your rating. Please try again.' }, { status: 500 });
   }
 });

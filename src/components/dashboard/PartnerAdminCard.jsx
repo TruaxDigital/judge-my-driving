@@ -2,7 +2,6 @@ import React from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Users, DollarSign, AlertTriangle, TrendingUp, Calendar } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import moment from 'moment';
 
@@ -59,7 +58,7 @@ export default function PartnerAdminCard() {
         <h2 className="font-semibold text-foreground flex items-center gap-2">
           <Users className="w-5 h-5 text-primary" /> Referral Partners
         </h2>
-        <Link to="/AdminPartners" className="text-xs text-primary hover:underline">Manage →</Link>
+        <Link to="/AdminPartners" className="text-xs text-primary hover:underline">Manage</Link>
       </div>
 
       <div className="grid grid-cols-2 gap-3">

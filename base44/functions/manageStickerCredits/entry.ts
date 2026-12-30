@@ -32,7 +32,10 @@ Deno.serve(async (req) => {
   const targetUser = users[0];
 
   const currentCredits = targetUser.sticker_credits || 0;
-  const newCredits = Math.max(0, currentCredits + delta);
+  // With create_stickers the sticker records are the grant. Adding credits too
+  // would hand out every sticker twice.
+  const granting = create_stickers && delta > 0;
+  const newCredits = granting ? currentCredits : Math.max(0, currentCredits + delta);
 
   await base44.asServiceRole.entities.User.update(target_user_id, {
     sticker_credits: newCredits,

@@ -45,7 +45,7 @@ export default function ThankYouScreen({ rating, safetyFlag, sticker }) {
           <p className="text-zinc-400 text-lg">Your feedback has been submitted.</p>
         </motion.div>
         <motion.div variants={itemVariants}>
-          <SalesBox discountCode="DRIVE20" rating={rating} sticker={sticker} />
+          <SalesBox rating={rating} sticker={sticker} />
         </motion.div>
       </motion.div>
     );

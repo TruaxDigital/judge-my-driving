@@ -14,6 +14,13 @@ Deno.serve(async (req) => {
     return Response.json({ success: true, stickers_created: 0 });
   }
 
+  // sticker_credits sits on the user's own record, which the user can edit. Sale
+  // records are written by the server only, so they decide who is a customer.
+  const sales = await base44.asServiceRole.entities.Sale.filter({ user_id: user.id });
+  if (user.role !== 'admin' && !sales.some((s) => s.status === 'active')) {
+    return Response.json({ error: 'An active plan is required.' }, { status: 403 });
+  }
+
   // Create exactly one sticker
   const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   let code;
@@ -29,7 +36,7 @@ Deno.serve(async (req) => {
     unique_code: code,
     owner_id: user.id,
     owner_email: user.email,
-    status: 'deactivated',
+    status: 'pending',
     is_registered: false,
     qr_url: qrUrl,
     feedback_count: 0,
@@ -38,7 +45,7 @@ Deno.serve(async (req) => {
 
   // Decrement sticker_credits by 1
   const newCredits = Math.max(0, credits - 1);
-  await base44.auth.updateMe({ sticker_credits: newCredits });
+  await base44.asServiceRole.entities.User.update(user.id, { sticker_credits: newCredits });
 
   console.log(`[provisionMyStickers] Created 1 sticker for ${user.email}, credits now at ${newCredits}`);
   return Response.json({ success: true, stickers_created: 1 });

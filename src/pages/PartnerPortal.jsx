@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Outlet, Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, QrCode, BookOpen, Palette, Settings, AlertTriangle, Upload, Loader2, LogOut, Truck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import PartnerDashboard from '@/components/partner/PartnerDashboard';

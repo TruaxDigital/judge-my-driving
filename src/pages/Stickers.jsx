@@ -14,7 +14,9 @@ import moment from 'moment';
 import QRCodeModal from '../components/stickers/QRCodeModal';
 import StickerDesignPicker from '../components/stickers/StickerDesignPicker';
 import ReplacementStickerDialog from '../components/stickers/ReplacementStickerDialog';
-import ClaimStickerWizard from '../components/stickers/ClaimStickerWizard';
+import StickerSetupDialog from '../components/stickers/StickerSetupDialog';
+import { getDesign } from '@/lib/designs';
+import { toast } from '@/components/ui/use-toast';
 import { cn, isInIframe } from '@/lib/utils';
 
 export default function Stickers() {
@@ -28,11 +30,11 @@ export default function Stickers() {
   const [editLabel, setEditLabel] = useState('');
   const [qrSticker, setQrSticker] = useState(null);
   const [designDialog, setDesignDialog] = useState(null);
-  const [selectedDesign, setSelectedDesign] = useState('default');
+  const [selectedDesign, setSelectedDesign] = useState(null);
   const [replacementSticker, setReplacementSticker] = useState(null);
   const [addonLoading, setAddonLoading] = useState(false);
   const [claimLoading, setClaimLoading] = useState(false);
-  const [claimWizardStickers, setClaimWizardStickers] = useState([]);
+  const [setupStickers, setSetupStickers] = useState([]);
   const [showHidden, setShowHidden] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -49,37 +51,27 @@ export default function Stickers() {
     },
   });
 
-  const handleOrderMore = async () => {
+  const openCheckout = async (mode) => {
     if (isInIframe()) {
-      alert('Checkout is only available from the published app. Please open the app directly.');
+      toast({ title: 'Open the app in its own tab to check out.' });
       return;
     }
     setAddonLoading(true);
-    const res = await base44.functions.invoke('createCheckoutSession', {
-      mode: 'addon',
-    });
-    if (res.data?.url) {
-      window.location.href = res.data.url;
-    } else {
-      alert('Could not start checkout. Please try again.');
+    try {
+      const { data } = await base44.functions.invoke('createCheckoutSession', { mode });
+      if (!data?.url) throw new Error(data?.error);
+      window.location.href = data.url;
+    } catch (err) {
+      setAddonLoading(false);
+      toast({
+        variant: 'destructive',
+        title: 'Checkout did not open',
+        description: err?.response?.data?.error || 'Try again in a moment.',
+      });
     }
-    setAddonLoading(false);
   };
-
-  const handleUpgrade = async () => {
-    if (isInIframe()) {
-      alert('Checkout is only available from the published app. Please open the app directly.');
-      return;
-    }
-    setAddonLoading(true);
-    const res = await base44.functions.invoke('createCheckoutSession', { mode: 'upgrade' });
-    if (res.data?.url) {
-      window.location.href = res.data.url;
-    } else {
-      alert(res.data?.error || 'Could not process upgrade. Please try again.');
-    }
-    setAddonLoading(false);
-  };
+  const handleOrderMore = () => openCheckout('addon');
+  const handleUpgrade = () => openCheckout('upgrade');
 
   const handleClaimSticker = async () => {
     setClaimLoading(true);
@@ -95,18 +87,35 @@ export default function Stickers() {
       // Find the newly created unclaimed sticker to open the wizard
       const u = await base44.auth.me();
       const allStickers = await base44.entities.Sticker.filter({ owner_id: u.id }, '-created_date');
-      const unclaimedNew = allStickers.filter(s => !s.printful_order_id && !s.design_id);
+      const unclaimedNew = allStickers.filter(s => !s.printful_order_id);
       if (unclaimedNew.length > 0) {
-        setClaimWizardStickers([unclaimedNew[0]]);
+        setSetupStickers([unclaimedNew[0]]);
       }
     } catch (err) {
-      alert('Failed to claim sticker. Please try again.');
+      toast({ variant: 'destructive', title: 'That did not work', description: err?.response?.data?.error || 'Try again in a moment.' });
     }
     setClaimLoading(false);
   };
 
   // Stickers that haven't been sent to Printful yet (no printful_order_id)
   const unclaimedStickers = stickers.filter(s => !s.printful_order_id);
+
+  // Arriving from checkout: go straight to setup, or confirm what was bought.
+  useEffect(() => {
+    if (isLoading || !user) return;
+    const params = new URLSearchParams(window.location.search);
+    const setup = params.has('setup') || params.has('addon_success');
+    const replaced = params.has('replacement_success');
+    if (!setup && !replaced) return;
+    window.history.replaceState({}, '', window.location.pathname);
+    if (replaced) {
+      toast({ title: 'Replacement ordered', description: 'Same QR code, so your ratings carry over.' });
+    } else if (unclaimedStickers.length > 0) {
+      setSetupStickers(unclaimedStickers);
+    } else if (params.has('addon_success')) {
+      toast({ title: 'Payment received', description: 'Your new sticker shows up here in a minute. Pull down or refresh to see it.' });
+    }
+  }, [isLoading, user, stickers]);
 
   // Filter stickers based on visibility and user role (fleet users can hide/show)
   const isFleetUser = ['fleet_admin', 'starter_fleet', 'professional_fleet'].includes(user?.role) || user?.plan === 'fleet';
@@ -222,10 +231,10 @@ export default function Stickers() {
         <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-4 flex items-center justify-between gap-4">
           <div>
             <p className="font-semibold text-foreground text-sm">
-              ✨ You have {user.sticker_credits} sticker credit{user.sticker_credits > 1 ? 's' : ''} available!
+              You have {user.sticker_credits} free sticker{user.sticker_credits > 1 ? 's' : ''} to use
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Claim and order a new sticker now.
+              It comes with its own QR code. Shipping is included.
             </p>
           </div>
           <Button 
@@ -234,22 +243,26 @@ export default function Stickers() {
             className="rounded-xl bg-yellow-400 hover:bg-yellow-500 text-yellow-950 font-semibold whitespace-nowrap shrink-0"
           >
             {claimLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <PlusCircle className="w-4 h-4 mr-2" />}
-            Claim Sticker
+            Use one now
           </Button>
         </div>
       )}
 
-      {/* Banner for unclaimed stickers (not yet sent to Printful) */}
+      {/* Paid for, not printed yet */}
       {unclaimedStickers.length > 0 && (
-        <div className="bg-primary/10 border border-primary/30 rounded-2xl p-4 flex items-center gap-4">
+        <div className="bg-primary text-primary-foreground rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="font-semibold text-foreground text-sm">
-              🎉 You have {unclaimedStickers.length} sticker{unclaimedStickers.length > 1 ? 's' : ''} ready to configure and ship!
+            <p className="font-semibold">
+              {unclaimedStickers.length === 1 ? 'Your sticker is ready to print' : `${unclaimedStickers.length} stickers are ready to print`}
             </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Use the Design button on each sticker below to choose a design and enter your shipping address.
-            </p>
+            <p className="text-sm mt-0.5">Confirm the design and address, and we ship. Nothing more to pay.</p>
           </div>
+          <Button
+            onClick={() => setSetupStickers(unclaimedStickers)}
+            className="rounded-xl bg-foreground text-background hover:bg-foreground/90 shrink-0 dark:bg-background dark:text-foreground"
+          >
+            Set up and ship
+          </Button>
         </div>
       )}
 
@@ -279,8 +292,9 @@ export default function Stickers() {
           <div>
             <p className="font-semibold text-foreground">No stickers yet</p>
             <p className="text-muted-foreground text-sm mt-1">
-              Your stickers will appear here automatically after subscribing. Visit the Pricing page to get started.
+              Pick a plan and your stickers show up here, ready to set up.
             </p>
+            <Button asChild className="mt-4 rounded-xl"><a href="/Pricing">See plans</a></Button>
           </div>
         </div>
       ) : (
@@ -307,7 +321,7 @@ export default function Stickers() {
                       {sticker.driver_label || 'Unnamed Vehicle'}
                     </h3>
                     <Badge variant="outline" className={cn("border text-xs", statusColors[sticker.status])}>
-                      {sticker.status}
+                      {!sticker.printful_order_id && sticker.status === 'pending' ? 'not shipped' : sticker.status}
                     </Badge>
                     {sticker.start_date && (() => { const days = moment().diff(moment(sticker.start_date), 'days'); return days >= 0 && days <= 90; })() && (
                       <Badge variant="outline" className="text-xs border-yellow-500/30 text-yellow-600 bg-yellow-500/5">🆕 90 Days</Badge>
@@ -317,10 +331,10 @@ export default function Stickers() {
                         {sticker.fleet_group}
                       </Badge>
                     )}
-                    {sticker.design_id && sticker.design_id !== 'default' && (
+                    {getDesign(sticker.design_id) && (
                       <Badge variant="outline" className="text-xs border-primary/30 text-primary/80">
                         <Palette className="w-3 h-3 mr-1" />
-                        {sticker.design_id.replace(/_/g, ' ')}
+                        {getDesign(sticker.design_id).label}
                       </Badge>
                     )}
                   </div>
@@ -335,7 +349,7 @@ export default function Stickers() {
                     </span>
                     <span className="flex items-center gap-1.5">
                       <Star className="w-4 h-4" />
-                      {sticker.average_rating || '—'}
+                      {sticker.average_rating || 'No ratings'}
                     </span>
                   </div>
                 </div>
@@ -349,14 +363,14 @@ export default function Stickers() {
                     className={`rounded-lg ${!sticker.printful_order_id ? 'bg-yellow-400 hover:bg-yellow-500 text-yellow-950 border-yellow-400' : ''}`}
                     onClick={() => {
                       if (sticker.printful_order_id) {
-                        setSelectedDesign(sticker.design_id || 'default');
+                        setSelectedDesign(sticker.design_id || null);
                         setDesignDialog(sticker);
                       } else {
-                        setClaimWizardStickers([sticker]);
+                        setSetupStickers([sticker]);
                       }
                     }}
                   >
-                    <Palette className="w-4 h-4 mr-1" /> {sticker.printful_order_id ? 'Design' : 'Claim'}
+                    <Palette className="w-4 h-4 mr-1" /> {sticker.printful_order_id ? 'Design' : 'Set up and ship'}
                   </Button>
                   {/* Public Leaderboard Toggle */}
                   <Button
@@ -387,9 +401,11 @@ export default function Stickers() {
                       <DropdownMenuItem onClick={() => { setEditLabel(sticker.driver_label || ''); setEditDialog(sticker); }}>
                         <Pencil className="w-4 h-4 mr-2" /> Rename
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setReplacementSticker(sticker)}>
-                        <RefreshCw className="w-4 h-4 mr-2" /> Order Replacement
-                      </DropdownMenuItem>
+                      {sticker.printful_order_id && (
+                        <DropdownMenuItem onClick={() => setReplacementSticker(sticker)}>
+                          <RefreshCw className="w-4 h-4 mr-2" /> Order Replacement
+                        </DropdownMenuItem>
+                      )}
                       <a href={`/scan/${sticker.unique_code}`} target="_blank" rel="noopener noreferrer">
                         <DropdownMenuItem>
                           <ExternalLink className="w-4 h-4 mr-2" /> Preview Scan Page
@@ -459,7 +475,7 @@ export default function Stickers() {
           <DialogHeader>
             <DialogTitle>Choose Sticker Design</DialogTitle>
             <DialogDescription>
-              Select a design for <strong>{designDialog?.driver_label || designDialog?.unique_code}</strong>. This determines which template will be printed on your sticker.
+              Select a design for <strong>{designDialog?.driver_label || designDialog?.unique_code}</strong>. Your current sticker keeps working. The new design prints on your next replacement.
             </DialogDescription>
           </DialogHeader>
           <div className="py-2 max-h-[60vh] overflow-y-auto pr-1">
@@ -469,7 +485,7 @@ export default function Stickers() {
             <Button variant="outline" onClick={() => setDesignDialog(null)}>Cancel</Button>
             <Button
               onClick={() => updateMutation.mutate({ id: designDialog.id, data: { design_id: selectedDesign } })}
-              disabled={updateMutation.isPending}
+              disabled={updateMutation.isPending || !selectedDesign}
             >
               {updateMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save Design'}
             </Button>
@@ -484,16 +500,17 @@ export default function Stickers() {
         onClose={() => setReplacementSticker(null)}
       />
 
-      {/* Claim Sticker Wizard */}
-      <ClaimStickerWizard
-        stickers={claimWizardStickers}
-        open={claimWizardStickers.length > 0}
-        onClose={() => setClaimWizardStickers([])}
-        onComplete={() => {
-          queryClient.invalidateQueries({ queryKey: ['my-stickers'] });
-          queryClient.invalidateQueries({ queryKey: ['me'] });
-        }}
-      />
+      {setupStickers.length > 0 && (
+        <StickerSetupDialog
+          stickers={setupStickers}
+          user={user}
+          onClose={() => setSetupStickers([])}
+          onOrdered={() => {
+            queryClient.invalidateQueries({ queryKey: ['my-stickers'] });
+            queryClient.invalidateQueries({ queryKey: ['me'] });
+          }}
+        />
+      )}
     </div>
   );
 }
