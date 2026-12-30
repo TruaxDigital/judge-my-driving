@@ -40,7 +40,7 @@ export const PLANS = [
     addonPrice: 79,
     fleet: true,
     summary: 'Twenty-five vehicles',
-    features: ['25 stickers, shipped free', 'Everything in Starter Fleet', 'Corrective action tracking', 'PDF safety reports for your broker', 'Custom sticker branding', 'Priority email support'],
+    features: ['25 stickers, shipped free', 'Everything in Starter Fleet', 'Corrective action tracking', 'PDF safety reports for your broker', 'Priority email support'],
   },
 ];
 

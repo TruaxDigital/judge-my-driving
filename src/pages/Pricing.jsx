@@ -123,7 +123,7 @@ export default function Pricing() {
               <h3 className="text-xl font-bold">Enterprise Fleet</h3>
               <Badge variant="outline">50+ vehicles</Badge>
             </div>
-            <p className="text-muted-foreground">Starting at $3,499/year. Custom pricing, custom branding, and phone support.</p>
+            <p className="text-muted-foreground">Starting at $3,499/year. Custom pricing and phone support.</p>
           </div>
           <div className="shrink-0">
             <Button onClick={() => handleEnterprise('Enterprise Fleet')} variant="outline" className="rounded-xl h-11 px-6">
