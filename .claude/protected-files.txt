@@ -1,0 +1,3 @@
+# One path per line. The guard stops Claude's edit tools from changing these files.
+# It does not catch every shell command, so the rule in AGENTS.md still applies.
+# TODO (Aaron): add any page or document an agent must never change.

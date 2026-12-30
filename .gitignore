@@ -30,3 +30,9 @@ dist-ssr
 .env
 .vite
 base44/.app.jsonc
+
+# Secrets and lead data
+*.pem
+*.key
+*leads*.csv
+*leads*.xlsx
