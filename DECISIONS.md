@@ -4,7 +4,13 @@ Newest first. Each entry: date, decision, approved by, replaces.
 Never delete an entry. Mark replaced ones "Superseded by [date]".
 This file is public. Keep customer, prospect and sales details out of it.
 
-Every entry below was taken from an existing project file on 2026-12-30. Where the source doesn't name who approved it, the entry says so. Aaron confirms these by merging, or corrects them first.
+Entries dated before 2026-12-31 were taken from an existing project file on 2026-12-30. Where the source doesn't name who approved it, the entry says so. Aaron confirms these by merging, or corrects them first.
+
+## 2026-12-31 Extra Family vehicle costs $29 a year
+- Decision: an extra vehicle on the Family plan is $29 a year. Every page, FAQ, script and support answer should say $29.
+- Approved by: Aaron
+- Source: Aaron, in the project thread, 2026-12-31
+- Replaces: the $39 shown on sales pages
 
 ## 2026-10-20 Reviews and customer claims
 - Decision: "Never fabricate reviews, quotes, customer counts, or testimonials."
@@ -40,7 +46,6 @@ Every entry below was taken from an existing project file on 2026-12-30. Where t
 
 Two sources disagree. Nothing here is settled until Aaron picks one. Once picked, log it above and remove it here.
 
-1. **Extra Family vehicle price.** The pricing components say $39 a year. The checkout code notes the Stripe price as $29, and the support agent quotes $29.
-2. **Extra Starter Fleet vehicle price.** The pricing page says $89 a year. The checkout code uses the same price for Starter and Professional, noted as $79.
-3. **Fleet referral commission.** The published partner terms, the site and the code need to state one rule for a fleet that buys through a partner's link.
-4. **Gold accent color.** The public sales pages use #D4A017. The app theme and several emails use a brighter yellow, #FACC15.
+1. **Extra Starter Fleet vehicle price.** The pricing page says $89 a year. The checkout code uses the same price for Starter and Professional, noted as $79.
+2. **Fleet referral commission.** The published partner terms, the site and the code need to state one rule for a fleet that buys through a partner's link.
+3. **Gold accent color.** The public sales pages use #D4A017. The app theme and several emails use a brighter yellow, #FACC15.

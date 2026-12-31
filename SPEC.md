@@ -21,7 +21,7 @@ Let anyone on the road rate a driver in seconds by scanning a sticker, and give 
 | Plan | Price | Stickers | Plan type | Role |
 | --- | --- | --- | --- | --- |
 | individual | $49/yr | 1 | personal | user |
-| family | $99/yr | 3 | personal | user |
+| family | $99/yr, extra vehicles $29/yr each | 3 | personal | user |
 | starter_fleet | $999/yr | 10 | fleet | fleet_admin |
 | professional_fleet | $1,999/yr | 25 | fleet | fleet_admin |
 | enterprise | From $3,499/yr | 50+ | [TODO] | [TODO] |
