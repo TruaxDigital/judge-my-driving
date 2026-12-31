@@ -2,7 +2,7 @@ import React from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Loader2, Tag, Star, Calendar } from 'lucide-react';
+import { Loader2, Tag, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import moment from 'moment';
 
@@ -30,7 +30,7 @@ export default function UserActivityDrawer({ user, open, onClose }) {
   const isLoading = loadingStickers || loadingFeedback;
   const avgRating = feedback.length
     ? (feedback.reduce((s, f) => s + (f.rating || 0), 0) / feedback.length).toFixed(1)
-    : '—';
+    : '-';
 
   return (
     <Sheet open={open} onOpenChange={onClose}>

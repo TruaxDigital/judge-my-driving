@@ -128,7 +128,7 @@ export default function PartnerSettings({ partner, user, onUpdate }) {
             </a>
           </div>
         ) : (
-          <p className="text-sm text-yellow-600 font-medium">W-9 not yet uploaded — required before payouts.</p>
+          <p className="text-sm text-yellow-600 font-medium">W-9 not yet uploaded, required before payouts.</p>
         )}
 
         <label className={cn('cursor-pointer flex items-center gap-2 text-sm font-medium border border-border rounded-xl px-4 py-2.5 hover:bg-muted transition-colors w-fit', w9Loading && 'opacity-50 pointer-events-none')}>

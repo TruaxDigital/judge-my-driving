@@ -57,7 +57,7 @@ export default function QRCodeModal({ sticker, open, onClose }) {
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>QR Code — {sticker.driver_label || sticker.unique_code}</DialogTitle>
+          <DialogTitle>QR Code: {sticker.driver_label || sticker.unique_code}</DialogTitle>
           <DialogDescription>
             Scan this QR code to open the feedback form for this vehicle.
           </DialogDescription>

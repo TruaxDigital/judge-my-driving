@@ -6,48 +6,69 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import { Navigate, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
+import { authLink } from '@/lib/authReturnTo';
 import ScanSticker from './pages/ScanSticker';
-import Dashboard from './pages/Dashboard.jsx';
-import MapView from './pages/MapView';
-import Stickers from './pages/Stickers';
-import Settings from './pages/Settings';
-import DashboardLayout from './components/dashboard/DashboardLayout';
-import PreviewScan from './pages/PreviewScan';
-import Analytics from './pages/Analytics';
-import Reporting from './pages/Reporting';
-import FleetDashboard from './pages/FleetDashboard';
-import Pricing from './pages/Pricing';
-import Leaderboard from './pages/Leaderboard';
-import Support from './pages/Support';
 import GetStarted from './pages/GetStarted';
-import Liability from './pages/Liability';
-import AdminUsers from './pages/AdminUsers';
-import DriverProfile from './pages/DriverProfile';
-import PartnerSignup from './pages/PartnerSignup';
 import StudentDrivers from './pages/StudentDrivers';
 import SeniorDrivers from './pages/SeniorDrivers';
-import PartnerPortal from './pages/PartnerPortal';
-import AdminPartners from './pages/AdminPartners';
-import AdminConversions from './pages/AdminConversions';
-import AdminPayoutReports from './pages/AdminPayoutReports';
-import AdminSales from './pages/AdminSales';
 import FleetDrivers from './pages/FleetDrivers';
-import TermsOfService from './pages/TermsOfService';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import PartnerTerms from './pages/PartnerTerms';
-import AdminFleetReferrals from './pages/AdminFleetReferrals';
-import AdminStickers from './pages/AdminStickers';
-import AdminAnalytics from './pages/AdminAnalytics';
 import Claim from './pages/Claim';
-import Welcome from './pages/Welcome';
 import Checkout from './pages/Checkout';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
 import ProtectedRoute from '@/components/ProtectedRoute';
 
+// Buyers and people scanning a sticker get the pages above without waiting for
+// the dashboard, charts and maps.
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const MapView = lazy(() => import('./pages/MapView'));
+const Stickers = lazy(() => import('./pages/Stickers'));
+const Settings = lazy(() => import('./pages/Settings'));
+const DashboardLayout = lazy(() => import('./components/dashboard/DashboardLayout'));
+const PreviewScan = lazy(() => import('./pages/PreviewScan'));
+const Analytics = lazy(() => import('./pages/Analytics'));
+const Reporting = lazy(() => import('./pages/Reporting'));
+const FleetDashboard = lazy(() => import('./pages/FleetDashboard'));
+const Pricing = lazy(() => import('./pages/Pricing'));
+const Leaderboard = lazy(() => import('./pages/Leaderboard'));
+const Support = lazy(() => import('./pages/Support'));
+const Liability = lazy(() => import('./pages/Liability'));
+const AdminUsers = lazy(() => import('./pages/AdminUsers'));
+const DriverProfile = lazy(() => import('./pages/DriverProfile'));
+const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
+const PartnerPortal = lazy(() => import('./pages/PartnerPortal'));
+const AdminPartners = lazy(() => import('./pages/AdminPartners'));
+const AdminConversions = lazy(() => import('./pages/AdminConversions'));
+const AdminPayoutReports = lazy(() => import('./pages/AdminPayoutReports'));
+const AdminSales = lazy(() => import('./pages/AdminSales'));
+const TermsOfService = lazy(() => import('./pages/TermsOfService'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const PartnerTerms = lazy(() => import('./pages/PartnerTerms'));
+const AdminFleetReferrals = lazy(() => import('./pages/AdminFleetReferrals'));
+const AdminStickers = lazy(() => import('./pages/AdminStickers'));
+const AdminAnalytics = lazy(() => import('./pages/AdminAnalytics'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+
+const PageLoading = () => (
+  <div role="status" aria-label="Loading" className="min-h-screen flex items-center justify-center">
+    <div className="w-8 h-8 border-4 border-muted border-t-foreground rounded-full animate-spin" />
+  </div>
+);
+
+// Sends signed-out visitors to log in, then back to the page they wanted.
+function LoginRedirect() {
+  const { pathname, search } = useLocation();
+  return <Navigate to={authLink('/login', pathname + search)} replace />;
+}
+
+function Home() {
+  const { user, isAuthenticated, isLoadingAuth } = useAuth();
+  if (isLoadingAuth) return <PageLoading />;
+  if (!isAuthenticated) return <Navigate to="/get-started" replace />;
+  return <Navigate to={user?.plan_tier ? '/Dashboard' : '/Pricing'} replace />;
+}
 
 const AuthenticatedApp = () => {
   const { user, authError } = useAuth();
@@ -75,7 +96,7 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+      <Route element={<ProtectedRoute unauthenticatedElement={<LoginRedirect />} />}>
         <Route path="/PartnerPortal" element={<PartnerPortal />} />
         <Route path="*" element={<Navigate to="/PartnerPortal" replace />} />
       </Route>
@@ -92,6 +113,8 @@ const AuthenticatedApp = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
 
+      <Route path="/" element={<Home />} />
+
       {/* Public marketing / scan pages — no auth required */}
       <Route path="/scan/:code" element={<ScanSticker />} />
       <Route path="/get-started" element={<GetStarted />} />
@@ -107,12 +130,11 @@ const AuthenticatedApp = () => {
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/partner-terms" element={<PartnerTerms />} />
       <Route path="/claim" element={<Claim />} />
-      <Route path="/welcome" element={<Welcome />} />
+      <Route path="/welcome" element={<Claim />} />
       <Route path="/checkout" element={<Checkout />} />
 
       {/* Protected app routes */}
-      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
-        <Route path="/" element={<Navigate to={user?.plan_tier ? "/Dashboard" : "/Pricing"} replace />} />
+      <Route element={<ProtectedRoute unauthenticatedElement={<LoginRedirect />} />}>
         <Route element={<DashboardLayout />}>
           <Route path="/Dashboard" element={<Dashboard />} />
           <Route path="/MapView" element={<MapView />} />
@@ -140,14 +162,15 @@ const AuthenticatedApp = () => {
   );
 };
 
-
 function App() {
 
   return (
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
-          <AuthenticatedApp />
+          <Suspense fallback={<PageLoading />}>
+            <AuthenticatedApp />
+          </Suspense>
         </Router>
         <Toaster />
       </QueryClientProvider>

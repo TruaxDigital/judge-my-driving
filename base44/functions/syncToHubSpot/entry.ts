@@ -1,5 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
 
+// Only other backend functions may call this one. The key is derived from a
+// secret both sides already hold, so there is nothing extra to configure.
+async function internalKey() {
+  const bytes = new TextEncoder().encode(`jmd-internal:${Deno.env.get('STRIPE_SECRET_KEY')}`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 const HUBSPOT_API = 'https://api.hubapi.com';
 
 const PLAN_LABEL = {
@@ -40,10 +48,13 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
+    const { email, full_name, plan_tier, last_purchase_date, total_stickers, internal_key } = await req.json();
+    if (internal_key !== await internalKey()) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     // Get HubSpot access token
     const { accessToken } = await base44.asServiceRole.connectors.getConnection('hubspot');
-
-    const { email, full_name, plan_tier, last_purchase_date, total_stickers } = await req.json();
 
     if (!email) {
       return Response.json({ error: 'email is required' }, { status: 400 });

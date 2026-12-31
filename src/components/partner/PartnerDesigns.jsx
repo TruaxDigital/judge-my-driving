@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import { DESIGN_CATEGORIES, DESIGN_URLS } from '@/components/stickers/StickerDesignPicker';
+import { DESIGN_CATEGORIES, DESIGN_URLS } from '@/lib/designs';
 
 function LightboxModal({ src, alt, onClose }) {
   return (

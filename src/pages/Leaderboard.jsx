@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Trophy, Star, MessageSquare, TrendingUp, Medal, Crown, Shield } from 'lucide-react';
+import { Trophy, Star, MessageSquare, Medal, Crown, Shield } from 'lucide-react';
 import ThemeAwareLogo from '@/components/ThemeAwareLogo';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -62,12 +62,10 @@ export default function Leaderboard() {
     enabled: view === 'mine',
   });
 
-  // Fetch all stickers to get unique states and metros
-  const { data: allStickers = [] } = useQuery({
-    queryKey: ['all-stickers-for-scopes'],
-    queryFn: async () => {
-      return base44.entities.Sticker.list('-created_date');
-    },
+  // Every place that has a leaderboard
+  const { data: boards = [] } = useQuery({
+    queryKey: ['leaderboard-scopes'],
+    queryFn: () => base44.entities.LeaderboardCache.list('scope', 500),
   });
 
   // Fetch metro mappings
@@ -79,28 +77,15 @@ export default function Leaderboard() {
   // Build dynamic scope options
   const scopeOptions = (() => {
     const options = [{ value: 'national', label: 'National' }];
-    const stateMap = new Map();
-    const metroMap = new Map();
-
-    for (const sticker of allStickers) {
-      if (sticker.home_state_slug) {
-        stateMap.set(sticker.home_state_slug, sticker.home_state);
-      }
-      if (sticker.home_metro_slug) {
-        const metro = metroMappings.find(m => m.metro_slug === sticker.home_metro_slug);
-        if (metro) {
-          metroMap.set(sticker.home_metro_slug, metro.metro_name);
-        }
+    for (const scope of new Set(boards.map((b) => b.scope))) {
+      const [kind, slug] = scope.split(':');
+      if (kind === 'state') {
+        options.push({ value: scope, label: slug.replace(/(^|-)(\w)/g, (_, dash, c) => (dash ? ' ' : '') + c.toUpperCase()) });
+      } else if (kind === 'metro') {
+        const metro = metroMappings.find((m) => m.metro_slug === slug);
+        if (metro) options.push({ value: scope, label: `${metro.metro_name} (Metro)` });
       }
     }
-
-    stateMap.forEach((stateName, stateSlug) => {
-      options.push({ value: `state:${stateSlug}`, label: stateName });
-    });
-
-    metroMap.forEach((metroName, metroSlug) => {
-      options.push({ value: `metro:${metroSlug}`, label: `${metroName} (Metro)` });
-    });
 
     return options;
   })();

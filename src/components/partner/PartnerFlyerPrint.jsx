@@ -99,7 +99,7 @@ function buildFlyerHTML(f, c, qrImageUrl, referralUrl, partner) {
 <html>
 <head>
   <meta charset="UTF-8" />
-  <title>Judge My Driving — Partner Flyer</title>
+  <title>Judge My Driving: Partner Flyer</title>
   <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,700;0,900;1,700&family=Source+Sans+3:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }

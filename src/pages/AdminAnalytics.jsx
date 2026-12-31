@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2, BarChart2, TrendingUp, Users, MousePointerClick, ExternalLink, Smartphone, Monitor, Tablet, Zap } from 'lucide-react';
+import { Loader2, BarChart2, TrendingUp, Users, MousePointerClick, ExternalLink, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell, PieChart, Pie, Legend } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell, PieChart, Pie } from 'recharts';
 
 const CHANNEL_COLORS = {
   'Organic Search': '#22c55e',
@@ -101,7 +101,7 @@ export default function AdminAnalytics() {
           <BarChart2 className="w-7 h-7 text-primary" /> Traffic & Conversions
         </h1>
         <p className="text-muted-foreground mt-1">
-          Google Analytics — sticker landing pages · Last 30 days
+          Google Analytics, sticker landing pages · Last 30 days
         </p>
       </div>
 
@@ -202,7 +202,7 @@ export default function AdminAnalytics() {
               {meaningfulEvents.length === 0 ? (
                 <tr><td colSpan={4} className="px-4 py-10 text-center text-muted-foreground text-sm">No custom events tracked yet.</td></tr>
               ) : meaningfulEvents.map((ev, i) => {
-                const eps = ev.sessions > 0 ? (ev.eventCount / ev.sessions).toFixed(2) : '—';
+                const eps = ev.sessions > 0 ? (ev.eventCount / ev.sessions).toFixed(2) : '-';
                 const maxCount = meaningfulEvents[0]?.eventCount || 1;
                 const pct = (ev.eventCount / maxCount) * 100;
                 return (
@@ -229,7 +229,7 @@ export default function AdminAnalytics() {
       {/* Top Pages — detailed */}
       <div className="bg-card border border-border rounded-2xl overflow-hidden">
         <div className="p-5 border-b border-border">
-          <h2 className="font-semibold text-foreground">Top Sticker Pages — Detail</h2>
+          <h2 className="font-semibold text-foreground">Top Sticker Pages: Detail</h2>
           <p className="text-xs text-muted-foreground mt-0.5">Most-visited /scan/* pages with engagement metrics · last 30 days</p>
         </div>
         <div className="overflow-x-auto">
@@ -297,7 +297,7 @@ export default function AdminAnalytics() {
       {/* Traffic Sources Detail */}
       <div className="bg-card border border-border rounded-2xl overflow-hidden">
         <div className="p-5 border-b border-border">
-          <h2 className="font-semibold text-foreground">Traffic Sources — Detail</h2>
+          <h2 className="font-semibold text-foreground">Traffic Sources: Detail</h2>
           <p className="text-xs text-muted-foreground mt-0.5">Source / medium breakdown for all /scan/* pages</p>
         </div>
         <div className="overflow-x-auto">

@@ -4,69 +4,24 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, Loader2, Truck, User, Users, Star, Mail } from 'lucide-react';
-import { cn, isInIframe } from '@/lib/utils';
+import { CheckCircle, Loader2, Truck, User, Users, Mail } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { captureAttribution } from '@/lib/attribution';
+import { startCheckout } from '@/lib/checkout';
+import { PLANS } from '@/lib/plans';
 import EnterpriseContactForm from '@/components/pricing/EnterpriseContactForm';
 
-const PLANS = [
-  {
-    id: 'individual',
-    name: 'Individual',
-    price: 49,
-    stickers: 1,
-    addonPrice: null,
-    icon: User,
-    description: 'Perfect for personal accountability',
-    features: ['1 sticker included', 'Instant + daily email alerts', 'Feedback map view', '1 year feedback history', 'Personal dashboard'],
-    color: 'border-border',
-  },
-  {
-    id: 'family',
-    name: 'Family',
-    price: 99,
-    stickers: 3,
-    addonPrice: 39,
-    icon: Users,
-    description: 'One account, multiple drivers',
-    features: ['3 stickers included', 'Instant + daily + weekly alerts', 'Feedback map view', 'Unlimited feedback history', 'Personal dashboard'],
-    popular: true,
-    color: 'border-primary',
-  },
-  {
-    id: 'starter_fleet',
-    name: 'Starter Fleet',
-    price: 999,
-    stickers: 10,
-    addonPrice: 89,
-    icon: Truck,
-    description: 'Built for small fleets and local businesses',
-    features: ['10 stickers included', 'Fleet dashboard', 'Driver leaderboard', 'Safety incident log', 'Email support', '1 admin seat'],
-    color: 'border-border',
-    fleet: true,
-  },
-  {
-    id: 'professional_fleet',
-    name: 'Professional Fleet',
-    price: 1999,
-    stickers: 25,
-    addonPrice: 79,
-    icon: Truck,
-    description: 'Full fleet intelligence and insurance documentation',
-    features: ['25 stickers included', 'Everything in Starter Fleet', 'Corrective action tracking', 'Insurance-ready safety reports (PDF)', 'Custom sticker branding', 'Priority email support', '3 admin seats'],
-    popular: true,
-    fleet: true,
-    color: 'border-primary',
-  },
-];
+const PLAN_ICONS = { individual: User, family: Users, starter_fleet: Truck, professional_fleet: Truck };
 
 export default function Pricing() {
   useSEO({
-    title: 'Pricing | Driver Feedback Plans for Individuals and Fleets',
+    title: 'Pricing | Judge My Driving Stickers',
     description: 'Individual plans start at $49/year. Fleet plans from $999/year. See what\'s included in each Judge My Driving plan and choose the right fit for your needs.',
-    canonical: 'https://app.judgemydriving.com/pricing',
+    canonical: 'https://app.judgemydriving.com/Pricing',
   });
 
   const [loading, setLoading] = useState(null);
+  const [checkoutError, setCheckoutError] = useState(null);
   const [enterpriseFormOpen, setEnterpriseFormOpen] = useState(false);
   const [enterprisePlanName, setEnterprisePlanName] = useState('');
   const [isAuthed, setIsAuthed] = useState(false);
@@ -78,28 +33,14 @@ export default function Pricing() {
   });
 
   useEffect(() => {
+    captureAttribution();
     base44.auth.isAuthenticated().then(setIsAuthed);
   }, []);
 
   const handleSubscribe = async (planId) => {
-    if (isInIframe()) {
-      alert('Checkout is only available from the published app. Please open the app directly.');
-      return;
-    }
-    if (!isAuthed) {
-      window.location.href = `/checkout?plan=${planId.replace('_', '-')}`;
-      return;
-    }
+    setCheckoutError(null);
     setLoading(planId);
-    const res = await base44.functions.invoke('createCheckoutSession', {
-      plan_tier: planId,
-      mode: 'subscription',
-    });
-    if (res.data?.url) {
-      window.location.href = res.data.url;
-    } else {
-      alert('Could not start checkout. Please try again.');
-    }
+    setCheckoutError(await startCheckout(planId));
     setLoading(null);
   };
 
@@ -109,14 +50,14 @@ export default function Pricing() {
   };
 
   return (
-    <div className="space-y-10 max-w-5xl mx-auto px-6">
+    <div className="space-y-10 max-w-5xl mx-auto px-6 py-8">
       {!isAuthed && (
         <div className="flex items-center justify-between">
           <a href="/get-started" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
-            ← Back
+            Back
           </a>
           <button
-            className="text-sm text-primary underline"
+            className="text-sm text-foreground underline"
             onClick={() => base44.auth.redirectToLogin('/Pricing')}
           >
             Sign in
@@ -127,8 +68,9 @@ export default function Pricing() {
         <div className="flex justify-center mb-4">
           <img src="https://cdn.jsdelivr.net/gh/TruaxDigital/judge-my-driving@main/judge-my-driving-horizontal-logo-white.svg" alt="Judge My Driving" className="h-28 w-auto" />
         </div>
-        <h1 className="text-4xl font-extrabold text-foreground tracking-tight">Simple, transparent pricing</h1>
-        <p className="text-muted-foreground text-lg">Annual billing. Cancel anytime.</p>
+        <h1 className="text-4xl font-extrabold text-foreground tracking-tight">Pick a plan</h1>
+        <p className="text-muted-foreground text-lg">Billed yearly. Shipping included. Full refund within 30 days.</p>
+        {checkoutError && <p role="alert" className="text-destructive font-medium">{checkoutError}</p>}
         {isAuthed && user?.subscription_status === 'active' && (
           <Badge className="bg-green-500/10 text-green-600 border-green-500/20 border">
             You have an active subscription
@@ -143,7 +85,7 @@ export default function Pricing() {
 
       {/* B2C */}
       <div>
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-widest mb-4 text-center">Personal Plans</h2>
+        <h2 className="text-xl font-bold mb-4 text-center">Personal plans</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {PLANS.filter(p => !p.fleet).map(plan => (
             <PlanCard
@@ -152,7 +94,6 @@ export default function Pricing() {
               loading={loading === plan.id}
               current={isAuthed && user?.plan_tier === plan.id}
               onSubscribe={handleSubscribe}
-              isAuthed={isAuthed}
             />
           ))}
         </div>
@@ -160,7 +101,7 @@ export default function Pricing() {
 
       {/* Fleet */}
       <div>
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-widest mb-4 text-center">Fleet Plans</h2>
+        <h2 className="text-xl font-bold mb-4 text-center">Fleet plans</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {PLANS.filter(p => p.fleet).map(plan => (
             <PlanCard
@@ -170,7 +111,6 @@ export default function Pricing() {
               current={isAuthed && user?.plan_tier === plan.id}
               onSubscribe={handleSubscribe}
               onContactSales={handleEnterprise}
-              isAuthed={isAuthed}
             />
           ))}
         </div>
@@ -183,10 +123,10 @@ export default function Pricing() {
               <h3 className="text-xl font-bold">Enterprise Fleet</h3>
               <Badge variant="outline">50+ vehicles</Badge>
             </div>
-            <p className="text-muted-foreground">Starting at $3,499/year. Custom pricing, full custom branding, API access, phone support, unlimited admin seats.</p>
+            <p className="text-muted-foreground">Starting at $3,499/year. Custom pricing and phone support.</p>
           </div>
           <div className="shrink-0">
-            <Button onClick={handleEnterprise} variant="outline" className="rounded-xl h-11 px-6">
+            <Button onClick={() => handleEnterprise('Enterprise Fleet')} variant="outline" className="rounded-xl h-11 px-6">
               <Mail className="w-4 h-4 mr-2" /> Contact Sales
             </Button>
           </div>
@@ -200,28 +140,21 @@ export default function Pricing() {
   );
 }
 
-function PlanCard({ plan, loading, current, onSubscribe, onContactSales, isAuthed }) {
-  const Icon = plan.icon;
+function PlanCard({ plan, loading, current, onSubscribe, onContactSales }) {
+  const Icon = PLAN_ICONS[plan.id];
+  const popular = plan.id === 'family';
   return (
     <div className={cn(
       'bg-card border-2 rounded-2xl p-6 flex flex-col gap-5 relative',
-      plan.color,
-      plan.popular && 'shadow-lg'
+      popular ? 'border-primary shadow-lg' : 'border-border'
     )}>
-      {plan.popular && (
-        <div className="absolute -top-3 left-6">
-          <Badge className="bg-primary text-primary-foreground px-3 py-1 text-xs font-semibold">
-            <Star className="w-3 h-3 mr-1 inline" /> Most Popular
-          </Badge>
-        </div>
-      )}
       <div className="flex items-start justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Icon className="w-5 h-5 text-primary" />
             <h3 className="text-lg font-bold text-foreground">{plan.name}</h3>
           </div>
-          <p className="text-sm text-muted-foreground">{plan.description}</p>
+          <p className="text-sm text-muted-foreground">{plan.summary}</p>
         </div>
         <div className="text-right">
           <span className="text-3xl font-extrabold text-foreground">${plan.price.toLocaleString()}</span>
@@ -241,12 +174,12 @@ function PlanCard({ plan, loading, current, onSubscribe, onContactSales, isAuthe
       {plan.addonPrice && <p className="text-xs text-muted-foreground">Add a vehicle: ${plan.addonPrice}/yr each</p>}
 
       <Button
-        className={cn('w-full h-11 rounded-xl font-semibold', plan.popular && 'bg-primary hover:bg-primary/90')}
-        variant={plan.popular ? 'default' : 'outline'}
+        className={cn('w-full h-11 rounded-xl font-semibold', popular && 'bg-primary hover:bg-primary/90')}
+        variant={popular ? 'default' : 'outline'}
         disabled={loading || current}
         onClick={() => onSubscribe(plan.id)}
       >
-        {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : current ? 'Current Plan' : !isAuthed ? 'Get Started' : 'Subscribe'}
+        {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : current ? 'Current Plan' : `Order ${plan.name}`}
       </Button>
 
       {plan.fleet && onContactSales && (
@@ -255,7 +188,7 @@ function PlanCard({ plan, loading, current, onSubscribe, onContactSales, isAuthe
           className="w-full h-9 rounded-xl text-sm text-muted-foreground hover:text-foreground"
           onClick={() => onContactSales(plan.name)}
         >
-          <Mail className="w-3.5 h-3.5 mr-1.5" /> Request a Demo or Talk to Sales
+          <Mail className="w-3.5 h-3.5 mr-1.5" /> Request a walkthrough
         </Button>
       )}
     </div>

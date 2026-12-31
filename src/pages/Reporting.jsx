@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Loader2, FileText, Send, CheckCircle, Calendar, ShieldAlert, Star, Mail } from 'lucide-react';
+import { Loader2, FileText, Send, CheckCircle, Calendar, ShieldAlert, Star } from 'lucide-react';
 import ThemeAwareLogo from '@/components/ThemeAwareLogo';
 import { toast } from 'sonner';
 import moment from 'moment';
@@ -55,7 +55,7 @@ export default function Reporting() {
   const stickerSummaries = stickers.map(s => {
     const fb = feedback.filter(f => f.sticker_id === s.id);
     const total = fb.length;
-    const avg = total > 0 ? (fb.reduce((sum, f) => sum + f.rating, 0) / total).toFixed(1) : '—';
+    const avg = total > 0 ? (fb.reduce((sum, f) => sum + f.rating, 0) / total).toFixed(1) : '-';
     const safety = fb.filter(f => f.safety_flag).length;
     const positive = fb.filter(f => f.rating >= 4 && f.comment).slice(0, 2);
     return { sticker: s, total, avg, safety, positive };
@@ -104,7 +104,7 @@ export default function Reporting() {
         </div>
       ) : (
         <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-foreground">Report Preview — {moment().format('MMMM YYYY')}</h2>
+          <h2 className="text-lg font-semibold text-foreground">Report Preview: {moment().format('MMMM YYYY')}</h2>
           <div className="grid gap-4">
             {stickerSummaries.map(({ sticker, total, avg, safety, positive }) => (
               <Card key={sticker.id} className="rounded-2xl">
@@ -124,7 +124,7 @@ export default function Reporting() {
                     <div className="bg-muted rounded-xl p-3 text-center">
                       <p className="text-2xl font-bold text-foreground flex items-center justify-center gap-1">
                         {avg}
-                        {avg !== '—' && <Star className="w-4 h-4 text-primary fill-primary" />}
+                        {avg !== '-' && <Star className="w-4 h-4 text-primary fill-primary" />}
                       </p>
                       <p className="text-xs text-muted-foreground mt-0.5">Avg Rating</p>
                     </div>

@@ -1,179 +1,167 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import BrandPage, { Busy } from '@/components/BrandPage';
+import useSEO from '@/hooks/useSEO';
+import { authLink } from '@/lib/authReturnTo';
+import { trackPurchase } from '@/lib/checkout';
+import { getPlan } from '@/lib/plans';
+
+// Stripe sends every buyer here, on /claim or /welcome:
+//   guest:     create a login, then claimPurchase attaches the plan to it
+//   signed in: the webhook provisions the plan, so wait for it to land
+//
+// session_id stays in the URL through sign-up, so the login email does not
+// have to match the email used to pay.
+
+const SESSION_KEY = 'jmd_checkout_session';
+const STICKERS_URL = '/Stickers?setup=1';
+const SUPPORT = 'hello@judgemydriving.com';
+
+function currentSessionId() {
+  const fromUrl = new URLSearchParams(window.location.search).get('session_id');
+  try {
+    if (fromUrl) localStorage.setItem(SESSION_KEY, fromUrl);
+    return fromUrl || localStorage.getItem(SESSION_KEY);
+  } catch {
+    return fromUrl;
+  }
+}
+
+const forgetSession = () => {
+  try { localStorage.removeItem(SESSION_KEY); } catch { /* storage blocked */ }
+};
+
+const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+async function waitForPlan(planTier) {
+  for (let i = 0; i < 10; i++) {
+    const user = await base44.auth.me();
+    if (user?.plan_tier === planTier) return true;
+    await wait(1500);
+  }
+  return false;
+}
 
 export default function Claim() {
-  const [status, setStatus] = useState('loading'); // loading | unauthenticated | claiming | claimed | not_found | error
-  const [userEmail, setUserEmail] = useState('');
+  useSEO({ title: 'Your order | Judge My Driving', description: 'Finish setting up your Judge My Driving sticker.', robots: 'noindex' });
 
-  useEffect(() => {
-    (async () => {
-      const isAuthed = await base44.auth.isAuthenticated();
-      if (!isAuthed) {
-        setStatus('unauthenticated');
+  const [status, setStatus] = useState('loading');
+  const [order, setOrder] = useState(null);
+  const [email, setEmail] = useState('');
+  const started = useRef(false);
+
+  const run = useCallback(async () => {
+    setStatus('loading');
+    const sessionId = currentSessionId();
+
+    let session = null;
+    if (sessionId) {
+      try {
+        session = (await base44.functions.invoke('getStripeSession', { session_id: sessionId })).data;
+      } catch (err) {
+        console.error('Order lookup failed:', err);
+      }
+      if (session?.status === 'complete') {
+        setOrder(session);
+        trackPurchase(sessionId, { amount: (session.amount_total || 0) / 100, planName: session.plan_name });
+      }
+    }
+
+    if (!await base44.auth.isAuthenticated()) {
+      setStatus(session?.status === 'complete' || !sessionId ? 'signed_out' : 'not_found');
+      return;
+    }
+
+    setStatus('claiming');
+    try {
+      const user = await base44.auth.me();
+      setEmail(user?.email || '');
+      if (session?.status === 'complete' && !session.is_guest_purchase) {
+        const ready = await waitForPlan(session.plan_tier);
+        forgetSession();
+        if (ready) window.location.assign(STICKERS_URL);
+        else setStatus('slow');
         return;
       }
-
-      const user = await base44.auth.me();
-      setUserEmail(user?.email || '');
-      setStatus('claiming');
-
-      try {
-        const res = await base44.functions.invoke('claimPurchase', {});
-        if (res.data?.claimed) {
-          setStatus('claimed');
-          setTimeout(() => { window.location.href = '/Stickers'; }, 2000);
-        } else {
-          setStatus('not_found');
-        }
-      } catch {
-        setStatus('error');
+      const { data } = await base44.functions.invoke('claimPurchase', { session_id: sessionId || undefined });
+      if (data?.claimed) {
+        forgetSession();
+        window.location.assign(STICKERS_URL);
+      } else {
+        setStatus(data?.reason === 'claimed_by_other' ? 'taken' : 'not_found');
       }
-    })();
+    } catch (err) {
+      console.error('Claim failed:', err);
+      setStatus('error');
+    }
   }, []);
 
-  const handleCreateAccount = () => {
-    // Use register page with ?next=/claim so after OTP verification they land back here
-    window.location.href = '/register?next=/claim';
-  };
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    run();
+  }, [run]);
+
+  const many = (getPlan(order?.plan_tier)?.stickers || 1) > 1;
+  const sessionId = currentSessionId();
+  const returnTo = sessionId ? `/claim?session_id=${encodeURIComponent(sessionId)}` : '/claim';
 
   return (
-    <div style={{
-      minHeight: '100vh', backgroundColor: '#0F0F0F', color: '#FFFFFF',
-      fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-      padding: '24px',
-    }}>
-      {/* Logo */}
-      <a href="/get-started" style={{ marginBottom: 48 }}>
-        <img
-          src="https://raw.githubusercontent.com/TruaxDigital/judge-my-driving/refs/heads/main/judge-my-driving-horizontal-logo-dark.svg"
-          alt="Judge My Driving"
-          style={{ height: 48, width: 'auto' }}
-        />
-      </a>
+    <BrandPage>
+      {status === 'loading' && <Busy>Checking your order</Busy>}
+      {status === 'claiming' && <Busy>Setting up your account</Busy>}
 
-      <div style={{
-        backgroundColor: '#1A1A1A', borderRadius: 20,
-        border: '1px solid rgba(255,255,255,0.08)',
-        padding: '48px 40px', maxWidth: 520, width: '100%', textAlign: 'center',
-        boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
-      }}>
+      {status === 'signed_out' && (
+        <>
+          <h1>{order ? 'Paid. Now tell us where to send the ratings.' : 'Sign in to finish your order'}</h1>
+          <p>
+            {order
+              ? `Create a login and your ${order.plan_name} plan is ready. Next you confirm the design and address, and we print your sticker${many ? 's' : ''}.`
+              : 'Use the email you paid with, or open the link in the email we sent after you paid.'}
+          </p>
+          <a className="jmd-button" href={authLink('/register', returnTo)}>Create my login</a>
+          <p className="jmd-fine">Already have one? <a href={authLink('/login', returnTo)}>Sign in</a></p>
+          {order && <p className="jmd-fine">In a hurry? We also emailed this link to {order.customer_email}, so you can finish later.</p>}
+        </>
+      )}
 
-        {/* Loading */}
-        {status === 'loading' && (
-          <>
-            <div style={{
-              width: 40, height: 40, borderRadius: '50%',
-              border: '3px solid rgba(212,160,23,0.2)', borderTopColor: '#D4A017',
-              animation: 'spin 0.8s linear infinite', margin: '0 auto 20px',
-            }} />
-            <p style={{ color: '#B8B8B8', fontSize: 16 }}>Checking your purchase…</p>
-          </>
-        )}
+      {status === 'slow' && (
+        <>
+          <h1>Your payment went through</h1>
+          <p>Your plan is taking longer than usual to switch on. Give it a minute, then check again.</p>
+          <button type="button" className="jmd-button" onClick={run}>Check again</button>
+          <p className="jmd-fine">Still stuck? Email <a href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.</p>
+        </>
+      )}
 
-        {/* Unauthenticated — main state */}
-        {status === 'unauthenticated' && (
-          <>
-            <div style={{
-              width: 56, height: 56, borderRadius: '50%',
-              backgroundColor: 'rgba(212,160,23,0.12)', border: '1px solid rgba(212,160,23,0.3)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              margin: '0 auto 24px', fontSize: 24,
-            }}>
-              ✓
-            </div>
-            <h1 style={{ fontSize: 'clamp(22px, 4vw, 28px)', fontWeight: 700, lineHeight: 1.2, marginBottom: 16 }}>
-              Payment received.{' '}
-              <span style={{ color: '#D4A017' }}>Let's set up your dashboard.</span>
-            </h1>
-            <p style={{ color: '#B8B8B8', fontSize: 16, lineHeight: 1.6, marginBottom: 32 }}>
-              Create your login with the same email you used at checkout and your stickers will be waiting.
-            </p>
-            <button
-              onClick={handleCreateAccount}
-              style={{
-                width: '100%', backgroundColor: '#D4A017', color: '#0F0F0F',
-                fontWeight: 700, fontSize: 16, padding: '15px 24px', borderRadius: 12,
-                border: 'none', cursor: 'pointer',
-                boxShadow: '0 8px 24px rgba(212,160,23,0.25)',
-              }}
-            >
-              Create my account
-            </button>
-            <p style={{ fontSize: 13, color: '#7A7A7A', marginTop: 16 }}>
-              Already have an account?{' '}
-              <a href="/login?next=/claim" style={{ color: '#D4A017', textDecoration: 'none' }}>Sign in</a>
-            </p>
-          </>
-        )}
+      {status === 'not_found' && (
+        <>
+          <h1>We can't find that order</h1>
+          <p>
+            {email ? `Nothing unclaimed was paid for with ${email}. ` : ''}
+            Open the link in the email we sent after you paid. It works with any login.
+          </p>
+          <button type="button" className="jmd-button" onClick={run}>Check again</button>
+          <p className="jmd-fine">No email? Write to <a href={`mailto:${SUPPORT}`}>{SUPPORT}</a> and we will sort it out.</p>
+        </>
+      )}
 
-        {/* Claiming in progress */}
-        {status === 'claiming' && (
-          <>
-            <div style={{
-              width: 40, height: 40, borderRadius: '50%',
-              border: '3px solid rgba(212,160,23,0.2)', borderTopColor: '#D4A017',
-              animation: 'spin 0.8s linear infinite', margin: '0 auto 20px',
-            }} />
-            <p style={{ color: '#B8B8B8', fontSize: 16 }}>Activating your plan…</p>
-          </>
-        )}
+      {status === 'taken' && (
+        <>
+          <h1>This order is already set up</h1>
+          <p>It belongs to a different login than {email}. Sign in with that one to see your stickers.</p>
+          <button type="button" className="jmd-button" onClick={() => base44.auth.logout(authLink('/login', '/Stickers'))}>Switch login</button>
+          <p className="jmd-fine">Not you? Email <a href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.</p>
+        </>
+      )}
 
-        {/* Claimed — redirecting */}
-        {status === 'claimed' && (
-          <>
-            <div style={{
-              width: 56, height: 56, borderRadius: '50%',
-              backgroundColor: 'rgba(74,197,106,0.12)', border: '1px solid rgba(74,197,106,0.3)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              margin: '0 auto 24px', fontSize: 24, color: '#4CAF6A',
-            }}>
-              ✓
-            </div>
-            <h2 style={{ fontSize: 24, fontWeight: 700, color: '#4CAF6A', marginBottom: 12 }}>You're all set!</h2>
-            <p style={{ color: '#B8B8B8', fontSize: 16 }}>Taking you to your stickers…</p>
-          </>
-        )}
-
-        {/* Not found */}
-        {status === 'not_found' && (
-          <>
-            <div style={{ fontSize: 32, marginBottom: 20 }}>🔍</div>
-            <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12 }}>No purchase found</h2>
-            <p style={{ color: '#B8B8B8', fontSize: 15, lineHeight: 1.65, marginBottom: 24 }}>
-              No purchase found for <strong>{userEmail}</strong>. If you paid with a different email, contact{' '}
-              <a href="mailto:hello@judgemydriving.com" style={{ color: '#D4A017' }}>hello@judgemydriving.com</a>.
-            </p>
-            <a href="/get-started#pricing" style={{
-              display: 'inline-block', color: '#D4A017', fontSize: 14,
-              border: '1px solid rgba(212,160,23,0.3)', borderRadius: 8, padding: '10px 20px',
-              textDecoration: 'none',
-            }}>
-              Back to pricing
-            </a>
-          </>
-        )}
-
-        {/* Error */}
-        {status === 'error' && (
-          <>
-            <div style={{ fontSize: 32, marginBottom: 20 }}>⚠️</div>
-            <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12 }}>Something went wrong</h2>
-            <p style={{ color: '#B8B8B8', fontSize: 15, lineHeight: 1.65, marginBottom: 24 }}>
-              Please try refreshing the page or contact{' '}
-              <a href="mailto:hello@judgemydriving.com" style={{ color: '#D4A017' }}>hello@judgemydriving.com</a>.
-            </p>
-            <button onClick={() => window.location.reload()} style={{
-              backgroundColor: '#D4A017', color: '#0F0F0F', fontWeight: 700,
-              fontSize: 15, padding: '12px 24px', borderRadius: 10, border: 'none', cursor: 'pointer',
-            }}>
-              Retry
-            </button>
-          </>
-        )}
-      </div>
-
-      <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
-    </div>
+      {status === 'error' && (
+        <>
+          <h1>Your payment is safe, but setup did not finish</h1>
+          <p>Try again. If it fails twice, email <a href={`mailto:${SUPPORT}`}>{SUPPORT}</a> and we will finish it for you.</p>
+          <button type="button" className="jmd-button" onClick={run}>Try again</button>
+        </>
+      )}
+    </BrandPage>
   );
 }

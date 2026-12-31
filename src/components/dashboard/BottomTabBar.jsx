@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, Tag, Settings, Trophy, Truck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { base44 } from '@/api/base44Client';
@@ -54,10 +54,10 @@ export default function BottomTabBar() {
             onClick={(e) => handleTabPress(e, item.path)}
             className={cn(
               'flex-1 flex flex-col items-center justify-center py-2 gap-1 text-[10px] font-medium transition-colors',
-              isActive ? 'text-primary' : 'text-muted-foreground'
+              isActive ? 'text-foreground font-bold' : 'text-muted-foreground'
             )}
           >
-            <item.icon className={cn('w-5 h-5', isActive && 'fill-primary/10')} />
+            <item.icon className={cn('w-5 h-5', isActive && 'fill-primary')} />
             <span>{item.label}</span>
           </a>
         );

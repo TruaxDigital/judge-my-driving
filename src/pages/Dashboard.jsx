@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Star, MessageSquare, Tag, ShieldAlert } from 'lucide-react';
@@ -56,7 +57,7 @@ export default function Dashboard() {
   const totalFeedback = allFeedback.length;
   const avgRating = totalFeedback > 0
     ? (allFeedback.reduce((sum, f) => sum + f.rating, 0) / totalFeedback).toFixed(1)
-    : '—';
+    : '-';
   const safetyFlags = allFeedback.filter(f => f.safety_flag).length;
   const activeStickers = stickers.filter(s => s.status === 'active').length;
 
@@ -129,9 +130,14 @@ export default function Dashboard() {
               <div className="bg-card border border-border rounded-2xl p-12 text-center space-y-2">
                 <MessageSquare className="w-10 h-10 text-muted-foreground mx-auto" />
                 <p className="font-semibold text-foreground">No feedback yet</p>
-                <p className="text-muted-foreground text-sm">
-                  Once someone scans your sticker and submits feedback, it will appear here.
+                <p className="text-muted-foreground text-sm max-w-md mx-auto">
+                  {allFeedback.length > 0
+                    ? 'Nothing matches these filters.'
+                    : 'Ratings show up here and in your email. Scans depend on miles and traffic, so give it a few weeks on the road.'}
                 </p>
+                {allFeedback.length === 0 && (
+                  <Link to="/PreviewScan" className="inline-block pt-2 text-sm font-semibold underline">See what other drivers see</Link>
+                )}
               </div>
             ) : (
               <div className="grid gap-4">

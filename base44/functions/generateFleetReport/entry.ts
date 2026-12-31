@@ -97,7 +97,7 @@ function tableRow(doc, values, y, colWidths, rowIdx, colorFn) {
     } else {
       setColor(doc, BLACK);
     }
-    const text = String(val ?? '—');
+    const text = String(val ?? '-');
     doc.text(text.length > 30 ? text.slice(0, 28) + '…' : text, x, y + 5);
     x += colWidths[i];
   });
@@ -225,9 +225,9 @@ Deno.serve(async (req) => {
         ? (sticker?.driver_label || sticker?.driver_name || sticker?.vehicle_id || sticker?.unique_code || 'Unknown')
         : `Driver ${stickers.indexOf(sticker) + 1}`;
       return {
-        date: f.created_date ? f.created_date.slice(0, 10) : '—',
+        date: f.created_date ? f.created_date.slice(0, 10) : '-',
         driver: displayName,
-        vehicle: sticker?.vehicle_id || sticker?.unique_code || '—',
+        vehicle: sticker?.vehicle_id || sticker?.unique_code || '-',
         description: f.comment || 'Safety concern reported',
         action: action ? `${action.action_type}: ${action.description.slice(0, 50)}` : 'No action logged',
         status: action ? action.status : 'Open',
@@ -453,7 +453,7 @@ Deno.serve(async (req) => {
       y = tableHeader(doc, actCols, y, actWidths);
       Object.entries(actionTypeCounts).forEach(([type, count], idx) => {
         const resolved = periodActions.filter(a => a.action_type === type && a.status === 'Resolved').length;
-        const rate = count > 0 ? `${Math.round(resolved / count * 100)}%` : '—';
+        const rate = count > 0 ? `${Math.round(resolved / count * 100)}%` : '-';
         y = tableRow(doc, [type, count, rate], y, actWidths, idx, null);
       });
       if (Object.keys(actionTypeCounts).length === 0) {

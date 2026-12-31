@@ -108,7 +108,7 @@ export default function AdminConversions() {
     return true;
   });
 
-  const partnerName = (id) => partners.find(p => p.id === id)?.partner_name || '—';
+  const partnerName = (id) => partners.find(p => p.id === id)?.partner_name || '-';
 
   return (
     <div className="space-y-6">
@@ -175,7 +175,7 @@ export default function AdminConversions() {
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{moment(c.conversion_date || c.created_date).format('MMM D, YYYY')}</td>
                 <td className="px-4 py-3 font-medium">{partnerName(c.partner_id)}</td>
-                <td className="px-4 py-3 text-muted-foreground">{c.customer_name || '—'}</td>
+                <td className="px-4 py-3 text-muted-foreground">{c.customer_name || '-'}</td>
                 <td className="px-4 py-3 capitalize">{c.subscription_type}</td>
                 <td className="px-4 py-3 font-semibold text-green-600">${c.commission_amount}</td>
                 <td className="px-4 py-3">

@@ -26,22 +26,22 @@ const SALES_POINTS = [
   {
     icon: Star,
     title: 'Community-powered feedback',
-    body: 'QR stickers on every vehicle let anyone on the road rate your drivers in real time. It\'s the one data source no internal tool can give you — external perception from the people who share the road with your fleet.',
+    body: 'QR stickers on every vehicle let anyone on the road rate your drivers in real time. It\'s the one data source no internal tool can give you, external perception from the people who share the road with your fleet.',
   },
   {
     icon: Shield,
     title: 'Insurance-ready safety reports',
-    body: 'Professional Fleet plans generate exportable PDF reports: driver ratings, incident logs, corrective action records, fleet safety scores. Hand them to your broker at renewal to strengthen your negotiating position.',
+    body: 'Professional Fleet plans generate exportable PDF reports: driver ratings, incident logs, corrective action records, fleet safety scores. Hand them to your broker at renewal.',
   },
   {
     icon: Wrench,
     title: 'Zero hardware. 5-minute setup.',
-    body: 'Weatherproof vinyl bumper stickers with QR codes. Peel and stick on each vehicle. No wiring, no technician visits, no software installs. From $999/year for 10 vehicles.',
+    body: 'Vinyl bumper stickers with QR codes. Peel and stick on each vehicle. No wiring, no technician visits, no software installs. From $999/year for 10 vehicles.',
   },
   {
     icon: FileText,
     title: 'Corrective action tracking',
-    body: 'Safety concern reported? Get an alert. Open the dashboard, investigate, document your response. That timestamped paper trail is what insurance carriers and brokers look for.',
+    body: 'Safety concern reported? Get an alert. Open the dashboard, investigate, document your response. You keep a dated record of what you did.',
   },
 ];
 
@@ -198,7 +198,7 @@ export default function PartnerFleetReferrals({ partner }) {
                       </td>
                       <td className="px-4 py-3 font-medium text-foreground">{r.company_name}</td>
                       <td className="px-4 py-3 text-muted-foreground">{r.contact_name}</td>
-                      <td className="px-4 py-3 text-muted-foreground">{r.estimated_fleet_size || '—'}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{r.estimated_fleet_size || '-'}</td>
                       <td className="px-4 py-3">
                         <Badge variant="outline" className={cn('text-xs border whitespace-nowrap', STATUS_COLORS[r.status] || '')}>
                           {r.status}
@@ -207,7 +207,7 @@ export default function PartnerFleetReferrals({ partner }) {
                       <td className="px-4 py-3 font-semibold">
                         {['Commission Approved', 'Paid'].includes(r.status)
                           ? <span className="text-green-600">${r.commission_amount || 100}</span>
-                          : <span className="text-muted-foreground">—</span>}
+                          : <span className="text-muted-foreground">-</span>}
                       </td>
                     </tr>
                   ))}
@@ -250,9 +250,9 @@ export default function PartnerFleetReferrals({ partner }) {
               ))}
             </div>
             <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
-              <p className="text-xs font-semibold text-foreground mb-1">The math that closes deals:</p>
+              <p className="text-xs font-semibold text-foreground mb-1">If they bring up insurance</p>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                A 10-vehicle fleet paying $25,000/yr in commercial auto insurance saves $1,250 with just a 5% premium reduction. JMD Starter Fleet is $999/yr. That's a <strong className="text-foreground">net-negative cost</strong> — JMD pays for itself if it helps at renewal. Use this framing with any prospect who mentions insurance.
+                On a $25,000 premium, a 5% reduction would be $1,250, more than the $999 Starter Fleet price. Never promise a reduction. That decision belongs to their insurer.
               </p>
             </div>
             <p className="text-xs text-muted-foreground">

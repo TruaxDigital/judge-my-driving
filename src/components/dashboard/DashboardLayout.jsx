@@ -10,7 +10,6 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import BottomTabBar from './BottomTabBar';
 import UnifiedHeader from './UnifiedHeader';
-import ThemeAwareLogo from '@/components/ThemeAwareLogo';
 import PartnerToggle from './PartnerToggle';
 
 // Nav items for regular users
@@ -124,7 +123,7 @@ export default function DashboardLayout() {
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all select-none",
                   isActive
-                    ? "bg-primary/10 text-primary"
+                    ? "bg-primary/20 text-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >

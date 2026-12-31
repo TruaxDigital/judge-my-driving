@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -144,7 +144,7 @@ export default function Settings() {
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">Status</span>
             <span className={`font-medium capitalize ${user?.subscription_status === 'active' ? 'text-green-600' : user?.subscription_status === 'past_due' ? 'text-red-600' : 'text-muted-foreground'}`}>
-              {user?.subscription_status || '—'}
+              {user?.subscription_status || '-'}
             </span>
           </div>
           {user?.subscription_end_date && (

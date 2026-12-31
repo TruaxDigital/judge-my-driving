@@ -215,7 +215,7 @@ Deno.serve(async (req) => {
     const emailHtml = `
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1a1a1a;">
   <div style="background: #18181b; padding: 24px; text-align: center; border-radius: 8px 8px 0 0;">
-    <img src="https://raw.githubusercontent.com/TruaxDigital/judge-my-driving/refs/heads/main/judge-my-driving-horizontal-logo-dark.svg" alt="Judge My Driving" style="height:50px;width:auto;display:block;margin:0 auto 8px;" />
+    <strong style="font-size:20px;color:#ffd500;">Judge My Driving</strong>
     <p style="color: #a1a1aa; margin: 0; font-size: 13px;">Partner Program</p>
   </div>
   <div style="background: #ffffff; padding: 32px; border-radius: 0 0 8px 8px; border: 1px solid #e5e7eb; border-top: none;">
@@ -243,7 +243,7 @@ Deno.serve(async (req) => {
     <p>You earn <strong>$10</strong> for every Individual or Family plan subscription that comes through your referral link. Payouts are processed quarterly (minimum $25 balance).</p>
 
     <h3 style="color: #18181b;">What to Share</h3>
-    <p>Judge My Driving puts a QR sticker on a car. When other drivers scan it, they rate the driver — and the family gets real-time alerts. Parents use it to monitor teen drivers. Adult children use it to keep tabs on aging parents. Plans start at $49/year with a 30-day money-back guarantee.</p>
+    <p>Judge My Driving puts a QR sticker on a car. When other drivers scan it, they rate the driver, and the family gets real-time alerts. Parents use it to monitor teen drivers. Adult children use it to keep tabs on aging parents. Plans start at $49/year with a 30-day money-back guarantee.</p>
 
     <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;" />
 
@@ -266,7 +266,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         from: 'Judge My Driving <partners@mail.judgemydriving.com>',
         to: contact_email,
-        subject: `Welcome to the JMD Partner Program — your code is ${ref_code}`,
+        subject: `Welcome to the JMD Partner Program: your code is ${ref_code}`,
         html: emailHtml,
       }),
     });

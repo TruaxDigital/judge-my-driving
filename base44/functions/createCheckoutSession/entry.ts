@@ -44,20 +44,29 @@ const PRICE_MAP = {
   professional_fleet: 'price_1TEytvPRtZZpxDXaUKUtslV0',
 };
 
-// Additional sticker subscription prices (per year)
+// Additional sticker subscriptions. Amounts live in Stripe, not here.
 const ADDON_PRICE_MAP = {
-  family:             'price_1TFb5aPRtZZpxDXa1rhuMy6h', // $29/year
-  starter_fleet:      'price_1TFb5aPRtZZpxDXal5tdqzv5', // $79/year
-  professional_fleet: 'price_1TFb5aPRtZZpxDXal5tdqzv5', // $79/year
+  family:             'price_1TFb5aPRtZZpxDXa1rhuMy6h',
+  starter_fleet:      'price_1TFb5aPRtZZpxDXal5tdqzv5',
+  professional_fleet: 'price_1TFb5aPRtZZpxDXal5tdqzv5',
 };
 
 // Replacement sticker one-time price
 const REPLACEMENT_PRICE_ID = 'price_1TFb5aPRtZZpxDXa2dYghLsC'; // $19 one-time
 
+// Attribution and design choice, carried through to the webhook.
+function pickMetadata(body) {
+  const picked = {};
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ref', 'design_id', 'fbp', 'fbc']) {
+    if (body[key]) picked[key] = String(body[key]).slice(0, 500);
+  }
+  return picked;
+}
+
 async function getOrCreateCustomer(stripe, base44, user) {
   if (user.stripe_customer_id) return user.stripe_customer_id;
   const customer = await stripe.customers.create({ email: user.email, name: user.full_name });
-  await base44.auth.updateMe({ stripe_customer_id: customer.id });
+  await base44.asServiceRole.entities.User.update(user.id, { stripe_customer_id: customer.id });
   return customer.id;
 }
 
@@ -99,11 +108,17 @@ Deno.serve(async (req) => {
     // Replacement sticker ($19 one-time, same QR code)
     if (mode === 'replacement') {
       const { sticker_id } = body;
+      const owned = sticker_id ? await base44.entities.Sticker.filter({ id: sticker_id, owner_id: user.id }) : [];
+      if (owned.length === 0) return Response.json({ error: 'Sticker not found.' }, { status: 404 });
+      // Render the current design now, while the owner is signed in. The webhook
+      // prints this artwork once the payment clears.
+      await base44.functions.invoke('composeStickerImage', { sticker_id });
       const customerId = await getOrCreateCustomer(stripe, base44, user);
       const session = await stripe.checkout.sessions.create({
         customer: customerId,
         mode: 'payment',
         line_items: [{ price: REPLACEMENT_PRICE_ID, quantity: 1 }],
+        shipping_address_collection: { allowed_countries: ['US'] },
         success_url: success_url || `${req.headers.get('origin')}/Stickers?replacement_success=true`,
         cancel_url: cancel_url || `${req.headers.get('origin')}/Stickers`,
         metadata: {
@@ -168,7 +183,7 @@ Deno.serve(async (req) => {
           discounts = [{ promotion_code: coupons.data[0].id }];
           console.log(`Applying promotion code: ${discount_code}`);
         } else {
-          console.log(`Promotion code not found or inactive: ${discount_code}`);
+          console.log('Promotion code not found or inactive');
         }
       } catch (e) {
         console.error('Error looking up promotion code:', e.message);
@@ -180,7 +195,8 @@ Deno.serve(async (req) => {
       mode: 'subscription',
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: success_url || `${req.headers.get('origin')}/welcome?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: cancel_url || `${req.headers.get('origin')}/get-started`,
+      cancel_url: cancel_url || `${req.headers.get('origin')}/get-started?checkout=canceled#order`,
+      shipping_address_collection: { allowed_countries: ['US'] },
       ...(discounts ? { discounts } : { allow_promotion_codes: true }),
       metadata: {
         base44_app_id: Deno.env.get('BASE44_APP_ID'),
@@ -189,6 +205,8 @@ Deno.serve(async (req) => {
         plan_tier,
         type: 'new_subscription',
         ref_code: ref_code || '',
+        ...pickMetadata(body),
+        client_ua: (req.headers.get('user-agent') || '').slice(0, 500),
       },
     });
 

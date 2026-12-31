@@ -156,7 +156,7 @@ export default function FleetDashboard() {
   const reviewedDrivers = driverRows.filter(d => d.totalReviews > 0);
   const fleetAvg = reviewedDrivers.length > 0
     ? (reviewedDrivers.reduce((s, d) => s + d.avgRating, 0) / reviewedDrivers.length).toFixed(1)
-    : '—';
+    : '-';
   const safetyIncidents = filteredFeedback.filter(f => f.safety_flag).length;
 
   // Unresolved incidents: safety flags with no corrective action OR action not Resolved
@@ -187,7 +187,7 @@ export default function FleetDashboard() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground tracking-tight">Fleet Dashboard</h1>
-          <p className="text-muted-foreground mt-1">{user?.company_name || 'Your fleet'} — {stickers.length} vehicles</p>
+          <p className="text-muted-foreground mt-1">{user?.company_name || 'Your fleet'}, {stickers.length} vehicles</p>
         </div>
         <div className="grid grid-cols-2 sm:flex sm:items-center bg-muted rounded-xl p-1 gap-1">
           <button
@@ -393,7 +393,7 @@ export default function FleetDashboard() {
             const groupFb = groupStickers.flatMap(s => getFeedbackForSticker(s.id));
             const groupAvg = groupFb.length > 0
               ? (groupFb.reduce((s, f) => s + f.rating, 0) / groupFb.length).toFixed(1)
-              : '—';
+              : '-';
 
             return (
               <div key={groupName} className="bg-card border border-border rounded-2xl overflow-hidden">
@@ -418,7 +418,7 @@ export default function FleetDashboard() {
                       const fb = getFeedbackForSticker(sticker.id);
                       const avg = fb.length > 0
                         ? (fb.reduce((s, f) => s + f.rating, 0) / fb.length).toFixed(1)
-                        : '—';
+                        : '-';
                       const safety = fb.filter(f => f.safety_flag).length;
                       return (
                         <div key={sticker.id} className="flex items-center gap-4 px-6 py-4 hover:bg-muted/30 transition-colors">

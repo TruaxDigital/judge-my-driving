@@ -15,11 +15,17 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const body = await req.json();
 
-    const { event_type, sticker_id, sticker_code, design_id, owner_id, rating_given, discount_code } = body;
+    const { event_type, sticker_id, sticker_code, rating_given, discount_code } = body;
 
     if (!event_type || !sticker_id || !sticker_code) {
       return Response.json({ error: 'Missing required fields' }, { status: 400 });
     }
+
+    if (!['scan', 'feedback', 'cta_click'].includes(event_type)) {
+      return Response.json({ error: 'Unknown event' }, { status: 400 });
+    }
+    const [sticker] = await base44.asServiceRole.entities.Sticker.filter({ id: sticker_id, unique_code: sticker_code });
+    if (!sticker) return Response.json({ error: 'Sticker not found' }, { status: 404 });
 
     const week_key = getWeekKey(new Date());
 
@@ -28,8 +34,8 @@ Deno.serve(async (req) => {
       event_type,
       sticker_id,
       sticker_code,
-      design_id: design_id || null,
-      owner_id: owner_id || null,
+      design_id: sticker.design_id || null,
+      owner_id: sticker.owner_id || null,
       rating_given: rating_given ?? null,
       discount_code: discount_code || null,
       week_key,
@@ -37,14 +43,10 @@ Deno.serve(async (req) => {
 
     // On raw scans, increment total_scans on the Sticker record
     if (event_type === 'scan') {
-      const stickers = await base44.asServiceRole.entities.Sticker.filter({ id: sticker_id });
-      if (stickers.length > 0) {
-        const sticker = stickers[0];
-        await base44.asServiceRole.entities.Sticker.update(sticker_id, {
-          total_scans: (sticker.total_scans || 0) + 1,
-          last_scan_date: new Date().toISOString(),
-        });
-      }
+      await base44.asServiceRole.entities.Sticker.update(sticker_id, {
+        total_scans: (sticker.total_scans || 0) + 1,
+        last_scan_date: new Date().toISOString(),
+      });
     }
 
     console.log(`[recordStickerScan] ${event_type} recorded for sticker ${sticker_code}`);

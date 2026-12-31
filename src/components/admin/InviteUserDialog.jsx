@@ -8,7 +8,7 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 const ROLES = [
-  { value: 'user', label: 'User', desc: 'Standard account — can manage their own stickers.' },
+  { value: 'user', label: 'User', desc: 'Standard account, can manage their own stickers.' },
   { value: 'fleet_admin', label: 'Fleet Admin', desc: 'Access to fleet dashboard and driver management.' },
   { value: 'partner', label: 'Partner', desc: 'Referral partner portal access only.' },
   { value: 'admin', label: 'Admin', desc: 'Full admin access to all panels.' },

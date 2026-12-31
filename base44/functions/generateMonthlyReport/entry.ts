@@ -72,7 +72,7 @@ async function generateAndSendReport(serviceBase44, ownerEmail, ownerName) {
   doc.text('Judge My Driving', 15, 13);
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  doc.text(`Monthly Driving Report — ${monthLabel}`, 15, 22);
+  doc.text(`Monthly Driving Report: ${monthLabel}`, 15, 22);
 
   y = 40;
 
@@ -160,19 +160,19 @@ async function generateAndSendReport(serviceBase44, ownerEmail, ownerName) {
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(160, 160, 160);
-  doc.text('Judge My Driving — Privacy-first driving feedback platform — judgemydriving.com', 15, 285);
+  doc.text('Judge My Driving: Privacy-first driving feedback platform: judgemydriving.com', 15, 285);
 
   const pdfBase64 = doc.output('datauristring');
 
   // Send email with PDF attached (embedded as base64 in body since SendEmail is HTML)
   await serviceBase44.integrations.Core.SendEmail({
     to: ownerEmail,
-    subject: `Your Judge My Driving Monthly Report — ${monthLabel}`,
+    subject: `Your Judge My Driving Monthly Report: ${monthLabel}`,
     body: `
       <div style="font-family: Inter, sans-serif; max-width: 600px; margin: 0 auto; color: #1a1a1a;">
         <div style="background: #FACC15; padding: 24px 32px; border-radius: 12px 12px 0 0;">
-          <img src="https://raw.githubusercontent.com/TruaxDigital/judge-my-driving/refs/heads/main/judge-my-driving-horizontal-logo-white.svg" alt="Judge My Driving" style="height:50px;width:auto;display:block;margin-bottom:6px;" />
-          <p style="margin: 4px 0 0; font-size: 14px; color: #333;">Monthly Driving Report — ${monthLabel}</p>
+          <strong style="font-size:20px;color:#2b2b2b;">Judge My Driving</strong>
+          <p style="margin: 4px 0 0; font-size: 14px; color: #333;">Monthly Driving Report: ${monthLabel}</p>
         </div>
         <div style="background: #f9f9f9; padding: 32px; border-radius: 0 0 12px 12px; border: 1px solid #e5e5e5; border-top: none;">
           <p style="font-size: 15px;">Hi${ownerName ? ` ${ownerName.split(' ')[0]}` : ''},</p>

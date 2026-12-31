@@ -16,6 +16,13 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Missing sticker_id' }, { status: 400 });
     }
 
+    // A sticker that already belongs to someone cannot be taken over.
+    const [sticker] = await base44.asServiceRole.entities.Sticker.filter({ id: sticker_id });
+    if (!sticker) return Response.json({ error: 'Sticker not found' }, { status: 404 });
+    if (sticker.owner_id && sticker.owner_id !== user.id) {
+      return Response.json({ error: 'This sticker is already registered.' }, { status: 403 });
+    }
+
     // Use service role to update the sticker
     await base44.asServiceRole.entities.Sticker.update(sticker_id, {
       owner_id: user.id,

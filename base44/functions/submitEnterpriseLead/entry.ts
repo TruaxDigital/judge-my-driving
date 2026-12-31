@@ -4,9 +4,9 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     const body = await req.json();
-    const { firstName, lastName, company, fleetSize, industry, email, phone, inquiryType, planContext } = body;
+    const { firstName, lastName = '', company, fleetSize, industry, email, phone, inquiryType, planContext } = body;
 
-    if (!firstName || !lastName || !email) {
+    if (!firstName || !email) {
       return Response.json({ error: 'Missing required fields.' }, { status: 400 });
     }
 
@@ -101,12 +101,12 @@ Deno.serve(async (req) => {
 
     // Create a deal linked to the contact
     const inquiryLabel = inquiryType === 'demo' ? 'Demo Request' : 'Sales Inquiry';
-    const companyLabel = company || `${firstName} ${lastName}`;
+    const companyLabel = company || `${firstName} ${lastName}`.trim();
     const planLabel = planContext ? ` – ${planContext}` : '';
     const dealName = `${inquiryLabel}: ${companyLabel}${planLabel}`;
 
     const dealDescription = [
-      `Name: ${firstName} ${lastName}`,
+      `Name: ${firstName} ${lastName}`.trim(),
       company ? `Company: ${company}` : null,
       `Email: ${email}`,
       phone ? `Phone: ${phone}` : null,

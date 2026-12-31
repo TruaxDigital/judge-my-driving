@@ -128,7 +128,7 @@ export default function FleetDriverLeaderboard({ drivers }) {
                         {driver.vehicleId && <div className="text-xs text-muted-foreground font-mono">{driver.vehicleId}</div>}
                       </td>
                       <td className="px-4 py-3">
-                        {driver.group ? <Badge variant="outline" className="text-xs">{driver.group}</Badge> : <span className="text-muted-foreground text-xs">—</span>}
+                        {driver.group ? <Badge variant="outline" className="text-xs">{driver.group}</Badge> : <span className="text-muted-foreground text-xs">-</span>}
                       </td>
                       <td className="px-4 py-3 text-right">
                         {driver.totalReviews > 0 ? (

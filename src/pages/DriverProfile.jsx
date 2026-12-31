@@ -1,7 +1,7 @@
 import React from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Star, MessageSquare, Shield, Trophy, Award, ExternalLink } from 'lucide-react';
+import { Star, MessageSquare, Shield, Award, ExternalLink } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import useSEO from '@/hooks/useSEO';
@@ -24,7 +24,7 @@ function getRatingLabel(rating) {
 export default function DriverProfile() {
   useSEO({
     title: 'Driver Scorecard | Judge My Driving',
-    description: 'View this driver\'s public scorecard — community ratings, recent feedback, and driving achievements from Judge My Driving.',
+    description: 'View this driver\'s public scorecard with community ratings, recent feedback, and driving achievements from Judge My Driving.',
     canonical: 'https://app.judgemydriving.com/driver-profile',
   });
 
@@ -32,27 +32,14 @@ export default function DriverProfile() {
   const urlParams = new URLSearchParams(window.location.search);
   const code = urlParams.get('code');
 
-  const { data: sticker, isLoading: stickerLoading, error } = useQuery({
-    queryKey: ['public-sticker', code],
-    queryFn: async () => {
-      if (!code) return null;
-      const results = await base44.entities.Sticker.filter({ unique_code: code });
-      return results[0] || null;
-    },
+  const { data: profile, isLoading: stickerLoading } = useQuery({
+    queryKey: ['public-profile', code],
+    queryFn: async () => (await base44.functions.invoke('getPublicProfile', { code })).data,
     enabled: !!code,
   });
-
-  const { data: socialCards = [], isLoading: cardsLoading } = useQuery({
-    queryKey: ['social-cards', sticker?.id],
-    queryFn: () => base44.entities.SocialCard.filter({ driver_id: sticker.id }),
-    enabled: !!sticker?.id,
-  });
-
-  const { data: recentFeedback = [] } = useQuery({
-    queryKey: ['public-feedback', sticker?.id],
-    queryFn: () => base44.entities.Feedback.filter({ sticker_id: sticker.id }, '-created_date', 5),
-    enabled: !!sticker?.id,
-  });
+  const sticker = profile?.sticker;
+  const socialCards = profile?.cards || [];
+  const recentFeedback = profile?.feedback || [];
 
   if (!code) {
     return (
@@ -72,7 +59,7 @@ export default function DriverProfile() {
     );
   }
 
-  if (!sticker || !sticker.public_scorecard) {
+  if (!sticker) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
         <div className="text-center space-y-3">
@@ -88,10 +75,10 @@ export default function DriverProfile() {
   const ratingLabel = getRatingLabel(rating);
 
   const cardTypeLabels = {
-    badge_earned: '🏅 Badge Earned',
-    state_top10: '🏆 State Top 10',
-    scan_milestone: '📊 Scan Milestone',
-    streak_milestone: '🔥 Streak Milestone',
+    badge_earned: 'Badge Earned',
+    state_top10: 'State Top 10',
+    scan_milestone: 'Scan Milestone',
+    streak_milestone: 'Streak Milestone',
   };
 
   return (
@@ -103,7 +90,7 @@ export default function DriverProfile() {
           alt="Judge My Driving"
           className="h-10 w-auto"
         />
-        <a href="https://judgemydriving.com/get-started" target="_blank" rel="noopener noreferrer"
+        <a href="https://app.judgemydriving.com/get-started" target="_blank" rel="noopener noreferrer"
           className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-1">
           Get your sticker <ExternalLink className="w-3 h-3" />
         </a>
@@ -117,7 +104,7 @@ export default function DriverProfile() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-foreground">
-              {sticker.driver_label || sticker.driver_name || 'Anonymous Driver'}
+              {sticker.driver_label || 'Anonymous Driver'}
             </h1>
             {sticker.home_state && (
               <p className="text-muted-foreground text-sm mt-1">{sticker.home_state}</p>
@@ -191,7 +178,6 @@ export default function DriverProfile() {
                     ))}
                   </div>
                   {fb.comment && <p className="text-sm text-foreground italic">"{fb.comment}"</p>}
-                  {fb.location_name && <p className="text-xs text-muted-foreground">{fb.location_name}</p>}
                 </div>
               ))}
             </div>
@@ -202,7 +188,7 @@ export default function DriverProfile() {
         <div className="bg-primary/5 border border-primary/20 rounded-2xl p-5 text-center space-y-2">
           <p className="text-sm font-semibold text-foreground">Want community feedback on your driving?</p>
           <a
-            href="https://judgemydriving.com/get-started"
+            href="https://app.judgemydriving.com/get-started"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-5 py-2.5 rounded-xl text-sm hover:bg-primary/90 transition-colors"

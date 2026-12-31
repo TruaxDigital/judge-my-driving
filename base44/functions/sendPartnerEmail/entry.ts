@@ -4,7 +4,10 @@ Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
   const service = base44.asServiceRole;
 
-  // This function is called by the agent — no user auth needed, but validate the payload
+  // Called by the partner coach agent. A signed-in caller must be an admin.
+  const caller = await base44.auth.me().catch(() => null);
+  if (caller && caller.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+
   const { partner_id, subject, body, message_type, agent_reasoning } = await req.json();
 
   if (!partner_id || !subject || !body || !message_type) {

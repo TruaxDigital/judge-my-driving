@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import {
   Mail, TrendingUp, TrendingDown, Minus, FileText, UserPlus,
-  Trophy, Flame, Globe, Loader2, CheckCircle, Star, ShieldAlert, AlertTriangle, Code, Copy, Check, Download
+  Trophy, Flame, Globe, Loader2, CheckCircle, Star, ShieldAlert, Code, Copy, Check, Download
 } from 'lucide-react';
 import moment from 'moment';
 import { cn } from '@/lib/utils';
@@ -82,7 +82,7 @@ function buildEmbedCode({ label, avg, reviewCount, comments = [] }) {
   <div style="font-size:13px;color:#666;margin-top:4px">Based on ${reviewCount} verified review${reviewCount !== 1 ? 's' : ''}</div>
   ${commentsHtml}
   <div style="margin-top:14px;padding-top:12px;border-top:1px solid #f0f0f0;font-size:11px;color:#999">
-    Powered by <a href="https://judgemydriving.com" target="_blank" style="color:#f5c000;font-weight:600;text-decoration:none">Judge My Driving</a> — Real feedback from real drivers on the road.
+    Powered by <a href="https://judgemydriving.com" target="_blank" style="color:#f5c000;font-weight:600;text-decoration:none">Judge My Driving</a>, Real feedback from real drivers on the road.
   </div>
 </div>`;
 }
@@ -197,7 +197,7 @@ export default function FleetReports({ stickers, allFeedback, user }) {
       return `• ${s.driver_label || s.driver_name || s.unique_code}: ${avg} avg (${fb.length} reviews, ${fb.filter(f => f.safety_flag).length} safety flags)`;
     }).join('\n');
 
-    const subject = `${reportPeriod === 'weekly' ? 'Weekly' : 'Monthly'} Fleet Safety Summary — ${moment().format('MMM D, YYYY')}`;
+    const subject = `${reportPeriod === 'weekly' ? 'Weekly' : 'Monthly'} Fleet Safety Summary: ${moment().format('MMM D, YYYY')}`;
     const body = `
       <h2>${reportPeriod === 'weekly' ? 'Weekly' : 'Monthly'} Fleet Safety Report</h2>
       <p><strong>Period:</strong> ${moment(cutoff).format('MMM D')} – ${moment().format('MMM D, YYYY')}</p>

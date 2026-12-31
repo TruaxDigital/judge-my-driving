@@ -1,5 +1,5 @@
 import React from 'react';
-import { MessageSquare, Star, HelpCircle, Zap, Link as LinkIcon } from 'lucide-react';
+import { Link as LinkIcon } from 'lucide-react';
 
 const HOW_IT_WORKS = [
   'Share your referral link or print your flyer from the My Referral Tools tab. You have separate links for teen drivers and senior drivers.',
@@ -11,7 +11,7 @@ const WHY_PARENTS_SAY_YES = [
   '30-day money-back guarantee. Zero risk to try it.',
   'No hardware, no installation. It\'s a sticker. Takes 10 seconds.',
   'Real-time alerts every time someone rates the driver.',
-  'Full driver dashboard, reporting, maps, and community leaderboards through the iPhone and Android app.',
+  'Full driver dashboard, reporting, maps, and community leaderboards in any browser, on a phone or computer.',
   '$49/year for individuals. $99/year for families (up to 3 vehicles).',
   'Works on any vehicle. Car, truck, minivan, golf cart.',
 ];
@@ -19,7 +19,7 @@ const WHY_PARENTS_SAY_YES = [
 const FAQ = [
   {
     q: 'How does the sticker work?',
-    a: 'Someone near the vehicle scans the QR code with their phone camera. They land on a short feedback form, rate the driver 1-5 stars, and leave an optional comment. The vehicle owner gets an alert within minutes.',
+    a: 'Someone near the vehicle scans the QR code with their phone camera. They land on a short feedback form, rate the driver 1-5 stars, and leave an optional comment. The vehicle owner gets an email.',
   },
   {
     q: 'Is it safe for other drivers to scan while driving?',
@@ -27,11 +27,11 @@ const FAQ = [
   },
   {
     q: 'What if someone leaves fake or mean reviews?',
-    a: 'Each device is limited in how often it can submit feedback. The system flags suspicious patterns (rapid-fire submissions, identical comments, same device). Flagged reviews are held for moderation before they reach the vehicle owner. Abuse is rare, but the system is built to catch it.',
+    a: 'The same connection can rate a car once an hour. Comments are screened, abusive ones are refused, and borderline ones are left out of the email. Look for patterns, not one bad day.',
   },
   {
     q: 'Is there an app?',
-    a: 'Yes. Judge My Driving has a free app on iPhone and Android. The app gives you your driver dashboard, feedback reports, maps showing where ratings came from, and community leaderboards. You don\'t need the app though — you\'ll get real-time email alerts automatically every time someone rates the driver. Feedback scanners don\'t need the app either. They just scan the QR code with their phone camera.',
+    a: 'It runs in the browser, on any phone or computer. There is nothing to install. You sign in to see your dashboard, reports, and map, and you get an email when someone rates the driver. The person scanning only needs their phone camera.',
   },
   {
     q: 'What if the parent wants to cover multiple vehicles?',
@@ -70,7 +70,7 @@ export default function PartnerPitchScripts() {
       <div className="bg-card border border-border rounded-2xl p-6 space-y-3">
         <h2 className="font-semibold text-foreground text-lg">Quick Pitch - Teen Drivers (30 seconds)</h2>
         <blockquote className="border-l-4 border-primary pl-4 text-foreground italic leading-relaxed bg-muted/30 py-4">
-          "Before your new driver hits the road alone, put a Judge My Driving sticker on the car. Other drivers scan the QR code and rate how your teen is driving. You get real-time alerts, a driver dashboard, maps, and reporting through the app on iPhone or Android. It's like having eyes on the road even when you're not in the car. $49 a year with a 30-day money-back guarantee."
+          "Before your new driver hits the road alone, put a Judge My Driving sticker on the car. Other drivers scan the QR code and rate how your teen is driving. You get real-time alerts, a driver dashboard, maps, and reporting. It's like having eyes on the road even when you're not in the car. $49 a year with a 30-day money-back guarantee."
         </blockquote>
       </div>
 

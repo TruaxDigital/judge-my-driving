@@ -22,7 +22,9 @@
       "type": "string",
       "enum": [
         "individual",
-        "family"
+        "family",
+        "starter_fleet",
+        "professional_fleet"
       ],
       "description": "Plan purchased"
     },
@@ -30,10 +32,11 @@
       "type": "string",
       "enum": [
         "pending",
+        "claiming",
         "claimed"
       ],
       "default": "pending",
-      "description": "Whether this purchase has been claimed by a registered user"
+      "description": "pending = paid, no account yet. claiming = being provisioned. claimed = attached to an account"
     },
     "claimed_by_user_id": {
       "type": "string",

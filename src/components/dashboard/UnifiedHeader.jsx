@@ -1,8 +1,6 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Menu, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import ThemeAwareLogo from '@/components/ThemeAwareLogo';
 import PartnerToggle from './PartnerToggle';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -44,7 +42,7 @@ export default function UnifiedHeader({ mobileOpen, onMenuToggle }) {
         {!isRoot && label ? (
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-1 text-primary font-medium text-sm py-1 -ml-1 pr-2"
+            className="flex items-center gap-1 text-foreground font-medium text-sm py-1 -ml-1 pr-2"
           >
             <ChevronLeft className="w-5 h-5 shrink-0" />
             <span className="truncate">{label}</span>

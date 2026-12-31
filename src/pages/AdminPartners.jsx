@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Loader2, Search, Download, Copy, Check, RefreshCw, Eye, FileText, Users, DollarSign, AlertTriangle } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Loader2, Search, Download, Copy, Check, FileText, Users, AlertTriangle } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import moment from 'moment';
@@ -147,8 +146,8 @@ function PartnerDetailDialog({ partner, conversions, onClose, onRefCodeUpdate })
           </div>
           <div className="space-y-1">
             <p className="text-muted-foreground text-xs font-medium uppercase tracking-widest">Payout</p>
-            <p className="text-foreground font-medium capitalize">{partner.payout_method || '—'}</p>
-            <p className="text-muted-foreground">{partner.payout_details || '—'}</p>
+            <p className="text-foreground font-medium capitalize">{partner.payout_method || '-'}</p>
+            <p className="text-muted-foreground">{partner.payout_details || '-'}</p>
           </div>
         </div>
 
@@ -182,7 +181,7 @@ function PartnerDetailDialog({ partner, conversions, onClose, onRefCodeUpdate })
 
         {ytdEarned >= 600 && (
           <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-sm text-red-600 font-semibold flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4" /> 1099-NEC REQUIRED — YTD: ${ytdEarned}
+            <AlertTriangle className="w-4 h-4" /> 1099-NEC REQUIRED, YTD: ${ytdEarned}
           </div>
         )}
 
@@ -335,13 +334,13 @@ export default function AdminPartners() {
                   <tr key={p.id} className="hover:bg-muted/20 cursor-pointer transition-colors" onClick={() => setSelectedPartner(p)}>
                     <td className="px-4 py-3 font-medium text-foreground">{p.partner_name}</td>
                     <td className="px-4 py-3 text-muted-foreground">{CHANNEL_LABELS[p.channel_type] || p.channel_type}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{p.location || '—'}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{p.location || '-'}</td>
                     <td className="px-4 py-3 font-mono text-xs">{p.ref_code}</td>
                     <td className="px-4 py-3">
                       <Badge variant="outline" className={cn('text-xs border capitalize', STATUS_COLORS[p.status])}>{p.status}</Badge>
                     </td>
                     <td className="px-4 py-3">{convs.length}</td>
-                    <td className="px-4 py-3 font-semibold">{unpaid > 0 ? `$${unpaid}` : '—'}</td>
+                    <td className="px-4 py-3 font-semibold">{unpaid > 0 ? `$${unpaid}` : '-'}</td>
                     <td className="px-4 py-3">
                       {p.w9_file
                         ? <span className="text-green-600 text-xs font-medium">✓ Uploaded</span>

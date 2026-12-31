@@ -5,7 +5,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { Loader2, AlertTriangle, CheckCircle2, Ban, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 
 const PLAN_PRICES = { individual: 49, family: 99, starter_fleet: 999, professional_fleet: 1999 };
 
@@ -100,9 +99,9 @@ export default function RefundDialog({ user, open, onClose }) {
         <DialogHeader>
           <DialogTitle>Process Refund</DialogTitle>
           <DialogDescription>
-            {user?.full_name || user?.email} · {effectivePlanTier?.replace(/_/g, ' ') || '—'}
+            {user?.full_name || user?.email} · {effectivePlanTier?.replace(/_/g, ' ') || '-'}
             {!sale && effectivePlanTier && (
-              <span className="block text-amber-500 text-xs mt-0.5">No Sale record — using manual plan data</span>
+              <span className="block text-amber-500 text-xs mt-0.5">No Sale record, using manual plan data</span>
             )}
           </DialogDescription>
         </DialogHeader>
@@ -119,11 +118,11 @@ export default function RefundDialog({ user, open, onClose }) {
             <div className="bg-muted/50 rounded-xl p-4 space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Plan price</span>
-                <span className="font-semibold">${PLAN_PRICES[effectivePlanTier] || '—'}</span>
+                <span className="font-semibold">${PLAN_PRICES[effectivePlanTier] || '-'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Days since start</span>
-                <span className="font-semibold">{refundInfo?.daysSinceStart ?? '—'} days</span>
+                <span className="font-semibold">{refundInfo?.daysSinceStart ?? '-'} days</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Active stickers</span>
@@ -158,13 +157,13 @@ export default function RefundDialog({ user, open, onClose }) {
             ) : refundInfo.type === 'full' ? (
               <div className="flex items-center gap-2 bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-3 text-sm text-green-700">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Full refund — within 30-day window. Zero friction.</span>
+                <span>Full refund, within 30-day window. Zero friction.</span>
               </div>
             ) : (
               <div className="flex items-center gap-2 bg-yellow-500/10 border border-yellow-500/20 rounded-xl px-4 py-3 text-sm text-yellow-700">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>
-                  {refundInfo.type === 'prorated' ? 'Pro-rated refund (fleet plan, 31–90 days).' : 'Partial refund — sticker cost deducted.'}
+                  {refundInfo.type === 'prorated' ? 'Pro-rated refund (fleet plan, 31–90 days).' : 'Partial refund, sticker cost deducted.'}
                 </span>
               </div>
             )}

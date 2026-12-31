@@ -22,7 +22,14 @@
         "enterprise",
         "enterprise_fleet"
       ],
-      "description": "Current subscription plan"
+      "description": "Current subscription plan",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "plan": {
       "type": "string",
@@ -34,11 +41,25 @@
     },
     "stripe_customer_id": {
       "type": "string",
-      "description": "Stripe customer ID"
+      "description": "Stripe customer ID",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "stripe_subscription_id": {
       "type": "string",
-      "description": "Stripe subscription ID"
+      "description": "Stripe subscription ID",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "subscription_status": {
       "type": "string",
@@ -50,7 +71,14 @@
         "unpaid"
       ],
       "default": "unpaid",
-      "description": "Status of the Stripe subscription"
+      "description": "Status of the Stripe subscription",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "subscription_start_date": {
       "type": "string",
@@ -65,7 +93,18 @@
     "sticker_credits": {
       "type": "number",
       "default": 0,
-      "description": "Available credits for ordering new stickers"
+      "description": "Available credits for ordering new stickers",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "shipping_address": {
+      "type": "string",
+      "description": "JSON shipping address collected at checkout. Prefills the sticker order form"
     },
     "is_partner": {
       "type": "boolean",
@@ -84,6 +123,11 @@
     "payout_details": {
       "type": "string",
       "description": "Venmo handle, PayPal email, or bank info for partner payouts"
+    },
+    "last_digest_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the last daily or weekly digest was sent"
     },
     "notification_pref": {
       "type": "string",

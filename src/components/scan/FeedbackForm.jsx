@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
-import { MapPin, Clock, AlertTriangle, Loader2, CheckCircle2 } from 'lucide-react';
+import { MapPin, Clock, AlertTriangle, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import StarRating from './StarRating';
 import { base44 } from '@/api/base44Client';
@@ -23,12 +22,17 @@ export default function FeedbackForm({ sticker, onSubmitted }) {
   const [location, setLocation] = useState(null);
   const [locationName, setLocationName] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [locationLoading, setLocationLoading] = useState(true);
+  const [locationLoading, setLocationLoading] = useState(false);
+  const hasRated = rating > 0;
   const [blockedMessage, setBlockedMessage] = useState('');
   const [cooldownMessage, setCooldownMessage] = useState('');
 
+  // Ask for location only after a star is tapped. A permission prompt before the
+  // page has explained itself sends people away.
   useEffect(() => {
+    if (!hasRated) return;
     if (navigator.geolocation) {
+      setLocationLoading(true);
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           const { latitude, longitude } = pos.coords;
@@ -50,7 +54,7 @@ export default function FeedbackForm({ sticker, onSubmitted }) {
     } else {
       setLocationLoading(false);
     }
-  }, []);
+  }, [hasRated]);
 
   const handleSubmit = async () => {
     if (rating === 0) return;
@@ -73,7 +77,7 @@ export default function FeedbackForm({ sticker, onSubmitted }) {
       });
     } catch (err) {
       setSubmitting(false);
-      // Axios throws on non-2xx — extract the error message from the response
+      // Axios throws on non-2xx, so extract the error message from the response
       const errData = err?.response?.data;
       if (errData?.blocked) {
         setBlockedMessage(errData.error || 'Your comment was not submitted due to harmful language.');
@@ -238,7 +242,7 @@ export default function FeedbackForm({ sticker, onSubmitted }) {
       </motion.p>
 
       <motion.p variants={fadeUp} className="text-center text-zinc-500 text-xs leading-relaxed">
-        🚗 <strong className="text-zinc-400">Pull over before you post.</strong> Using a mobile device while driving is illegal. Stop in a safe location or ask a passenger to submit this review. By tapping Submit, you confirm you are not operating a vehicle.{' '}
+        <strong className="text-zinc-400">Pull over before you post.</strong> Using a mobile device while driving is illegal. Stop in a safe location or ask a passenger to submit this review. By tapping Submit, you confirm you are not operating a vehicle.{' '}
         <a href="/liability" target="_blank" rel="noopener noreferrer" className="text-zinc-400 underline underline-offset-2">
           Driver safety is our number one priority.
         </a>

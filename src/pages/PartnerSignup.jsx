@@ -97,7 +97,7 @@ export default function PartnerSignup() {
           <div>
             <h1 className="text-2xl font-bold text-white">Thank you for joining us as a referral partner!</h1>
             <p className="text-zinc-400 mt-3 text-sm leading-relaxed">
-              Check your inbox — we've sent your welcome email with your referral code and links.
+              Check your inbox, we've sent your welcome email with your referral code and links.
             </p>
           </div>
           <div className="bg-zinc-800 border border-zinc-700 rounded-xl p-5 text-sm text-zinc-400 text-left space-y-3">
@@ -108,7 +108,7 @@ export default function PartnerSignup() {
             </div>
             <div className="flex items-start gap-3">
               <span className="flex items-center justify-center w-6 h-6 bg-primary/20 text-primary rounded-full text-xs font-bold shrink-0">2</span>
-              <p>Create your account using <strong className="text-zinc-300">{form.contact_email}</strong> — look for an invitation email from Judge My Driving.</p>
+              <p>Create your account using <strong className="text-zinc-300">{form.contact_email}</strong>, look for an invitation email from Judge My Driving.</p>
             </div>
             <div className="flex items-start gap-3">
               <span className="flex items-center justify-center w-6 h-6 bg-primary/20 text-primary rounded-full text-xs font-bold shrink-0">3</span>
