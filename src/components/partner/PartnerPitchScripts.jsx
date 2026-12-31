@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: 'What if the parent wants to cover multiple vehicles?',
-    a: 'The Family plan covers up to 3 vehicles for $99/year. Additional vehicles can be added for $39/year each.',
+    a: 'The Family plan covers up to 3 vehicles for $99/year. Additional vehicles can be added for $29/year each.',
   },
 ];
 

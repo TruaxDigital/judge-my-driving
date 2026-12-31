@@ -213,7 +213,7 @@ export const LANDING = {
       },
       {
         q: 'What if we have more than 25 vehicles?',
-        a: 'Add vehicles for $79 a year each on Professional Fleet, or $89 on Starter Fleet. For 50 or more, use the form and we will quote it.',
+        a: 'Add vehicles for $79 a year each. For 50 or more, use the form and we will quote it.',
       },
       FAQ.frequency, FAQ.fake, FAQ.safe, FAQ.shipping, FAQ.cancel,
     ],
