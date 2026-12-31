@@ -21,11 +21,12 @@ Protected files (never edit; propose changes in chat): see .claude/protected-fil
 
 ## Run and test
 - Install: `npm ci`
-- Test: [TODO: there are no automated tests]
-- Lint: `npm run lint` (47 existing errors on 2026-12-30, all unused imports; don't add new ones)
-- Typecheck: `npm run typecheck` (921 existing errors on 2026-12-30; don't add new ones)
+- Test: `npm test` (30 tests, all passing on 2026-12-31). They run the backend functions against fakes in tests/fakes.js, not real Stripe or Base44.
+- Lint: `npm run lint` (clean on 2026-12-31; keep it clean)
+- Typecheck: `npm run typecheck` (955 existing errors on 2026-12-31; don't add new ones)
 - Build: `npm run build` (passes)
 - Run locally: `npm run dev`. Needs VITE_BASE44_APP_ID and VITE_BASE44_APP_BASE_URL in .env.local.
+- GitHub runs install, lint, test and build on every pull request and every push to main (the "Check" workflow).
 - End-to-end: [TODO]
 
 ## How to work
@@ -34,7 +35,7 @@ Protected files (never edit; propose changes in chat): see .claude/protected-fil
 - Never invent requirements, questions, rules or data. If something is missing, ask.
 - If a settled decision looks wrong, say so and stop. Don't work around it.
 - Add to DECISIONS.md only when the owner states a decision. Mark replaced entries "Superseded by [date]". Never delete them.
-- Plan names, sticker counts and roles are repeated in several functions. When one changes, check createCheckoutSession, createGuestCheckoutSession, stripeWebhook, claimPurchase and the pricing components together.
+- Plan names, sticker counts and roles are repeated in several functions. When one changes, check createCheckoutSession, createGuestCheckoutSession, stripeWebhook, claimPurchase, src/lib/plans.js and the pricing components together.
 - Prices also appear on the marketing site and in base44/agents. When a price changes, search both repos for the old number.
 - Any new entity needs access rules (rls). Any new function that reads or changes private data needs a sign-in and role check.
 
@@ -45,7 +46,7 @@ Protected files (never edit; propose changes in chat): see .claude/protected-fil
 ## Done means
 - Every SPEC.md acceptance criterion the change touches passes, with evidence shown.
 - The reviewer agent reports pass.
-- Build passes. Lint and typecheck show no new errors.
+- Tests, lint and build pass. Typecheck shows no new errors.
 - Checkout changes are tested end to end in Stripe test mode, for each plan they touch.
 - Changed screens checked at phone and desktop width, after a reload, in a second tab and with the back button.
 

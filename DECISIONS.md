@@ -46,6 +46,6 @@ Entries dated before 2026-12-31 were taken from an existing project file on 2026
 
 Two sources disagree. Nothing here is settled until Aaron picks one. Once picked, log it above and remove it here.
 
-1. **Extra Starter Fleet vehicle price.** The pricing page says $89 a year. The checkout code uses the same price for Starter and Professional, noted as $79.
+1. **Extra Starter Fleet vehicle price.** The pricing page says $89 a year. The checkout code uses one Stripe price for both Starter and Professional, which are shown at different prices.
 2. **Fleet referral commission.** The published partner terms, the site and the code need to state one rule for a fleet that buys through a partner's link.
-3. **Gold accent color.** The public sales pages use #D4A017. The app theme and several emails use a brighter yellow, #FACC15.
+3. **Gold accent color.** The public sales pages use #ffd500. The legal pages, partner banners and some reports use #D4A017. Several emails use #FACC15.

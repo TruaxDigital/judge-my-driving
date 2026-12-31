@@ -36,7 +36,7 @@ Source: the Stripe webhook, the checkout functions and the pricing pages. Enterp
 
 Buying
 1. Given a visitor with no account, when they open /checkout with a valid plan, then they reach Stripe Checkout for that plan without signing in.
-2. Given a missing or unknown plan, when they open /checkout, then they are sent to /get-started#pricing.
+2. Given a missing or unknown plan, when they open /checkout, then they are sent to /get-started#order.
 3. Given utm or ref values on the checkout link, when the Stripe session is created, then those values are in its metadata.
 4. Given a paid guest purchase of any plan, when the buyer creates an account with the same email, then they get the sticker count, plan type and role in the table above.
 5. Given an account with a different email, when it opens /claim, then it cannot claim that purchase.
@@ -69,13 +69,16 @@ Billing
 - An older tab can't overwrite newer data
 - Back button from Stripe returns to pricing with a working button
 
+## Known gaps
+- On 2026-12-31, src/lib/plans.js and src/components/partner/PartnerPitchScripts.jsx still show $39 for an extra Family vehicle. The settled price is $29. The amount charged is set in Stripe, so check it there too.
+
 ## Out of scope
 - Marketing pages and the blog on judgemydriving.com (site repo)
 - GPS tracking, video and speed monitoring
 - [TODO: anything else Aaron wants ruled out]
 
 ## How to verify
-- `npm run build`, `npm run lint`, `npm run typecheck` (compare error counts with AGENTS.md)
+- `npm test`, `npm run lint`, `npm run build`, and `npm run typecheck` (compare the error count with AGENTS.md)
 - Stripe test mode purchase for each plan, through claim, checking stickers, plan type and role
 - Scan a test sticker on a phone, rate it, and confirm the email and dashboard update
 - Call each public function signed out and read what comes back
